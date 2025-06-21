@@ -1,0 +1,167 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import Stripe from "stripe";
+import { storage } from "./storage";
+import { insertHingeDataSchema } from "@shared/schema";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+
+  // Mock authentication middleware for demo purposes
+  app.use((req, res, next) => {
+    // In a real app, this would validate JWT tokens or sessions
+    // For demo, we'll create a mock user
+    if (!req.user) {
+      req.user = {
+        id: 1,
+        username: "demo_user",
+        email: "demo@example.com",
+        isPremium: false,
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+        createdAt: new Date()
+      };
+    }
+    next();
+  });
+
+  // Get current user and subscription status
+  app.get("/api/user", async (req, res) => {
+    try {
+      const user = req.user;
+      const subscription = await storage.getSubscription(user.id);
+      
+      res.json({
+        ...user,
+        subscription: subscription || null,
+        isPremium: user.isPremium || (subscription?.status === 'active')
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching user: " + error.message });
+    }
+  });
+
+  // Upload and process Hinge data
+  app.post("/api/upload-hinge-data", async (req, res) => {
+    try {
+      const { rawData } = req.body;
+      const user = req.user;
+      
+      if (!rawData) {
+        return res.status(400).json({ message: "Raw data is required" });
+      }
+
+      const hingeData = await storage.saveHingeData({
+        userId: user.id,
+        rawData: JSON.stringify(rawData)
+      });
+
+      res.json({ success: true, dataId: hingeData.id });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error uploading data: " + error.message });
+    }
+  });
+
+  // Get processed Hinge data
+  app.get("/api/hinge-data", async (req, res) => {
+    try {
+      const user = req.user;
+      const hingeData = await storage.getHingeData(user.id);
+      
+      if (!hingeData) {
+        return res.status(404).json({ message: "No Hinge data found" });
+      }
+
+      res.json({
+        id: hingeData.id,
+        rawData: JSON.parse(hingeData.rawData),
+        processedAt: hingeData.processedAt
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching data: " + error.message });
+    }
+  });
+
+  // Create or get subscription
+  app.post('/api/get-or-create-subscription', async (req, res) => {
+    try {
+      const user = req.user;
+
+      if (user.stripeSubscriptionId) {
+        const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+
+        res.json({
+          subscriptionId: subscription.id,
+          clientSecret: subscription.latest_invoice?.payment_intent?.client_secret,
+        });
+        return;
+      }
+      
+      if (!user.email) {
+        throw new Error('No user email on file');
+      }
+
+      const customer = await stripe.customers.create({
+        email: user.email,
+        name: user.username,
+      });
+
+      await storage.updateUserStripeInfo(user.id, customer.id);
+
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [{
+          price: process.env.STRIPE_PRICE_ID || 'price_1234567890', // fallback for demo
+        }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
+      await storage.createSubscription({
+        userId: user.id,
+        stripeSubscriptionId: subscription.id,
+        status: subscription.status,
+        currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000) : null
+      });
+  
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: subscription.latest_invoice?.payment_intent?.client_secret,
+      });
+    } catch (error: any) {
+      return res.status(400).json({ error: { message: error.message } });
+    }
+  });
+
+  // Stripe webhook handler
+  app.post('/api/webhooks/stripe', async (req, res) => {
+    try {
+      const event = req.body;
+      
+      switch (event.type) {
+        case 'customer.subscription.updated':
+        case 'customer.subscription.deleted':
+          const subscription = event.data.object;
+          await storage.updateSubscriptionStatus(subscription.id, subscription.status);
+          break;
+        default:
+          console.log(`Unhandled event type ${event.type}`);
+      }
+
+      res.json({ received: true });
+    } catch (error: any) {
+      res.status(400).json({ message: "Webhook error: " + error.message });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
