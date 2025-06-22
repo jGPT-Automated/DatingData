@@ -93,7 +93,7 @@ export default function Home() {
     }
   };
 
-  const processedData = hingeData ? JSON.parse(hingeData.rawData) : null;
+  const processedData = hingeData ? hingeData.rawData : null;
   const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
 
   // Calculate basic stats for free preview
