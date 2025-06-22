@@ -3,14 +3,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { HingeDataProcessor } from "@/lib/hingeDataProcessor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
-import { Upload, FileText, BarChart, Crown, TrendingUp, Users, MessageCircle, LogOut } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Upload, FileText, BarChart, Heart, MessageCircle, TrendingUp, Users, LogOut, RefreshCw, X, Lock } from "lucide-react";
 import { Link } from "wouter";
-import PaywallOverlay from "@/components/PaywallOverlay";
 
 export default function Home() {
   const { user } = useAuth();
@@ -18,7 +18,8 @@ export default function Home() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingFile, setUploadingFile] = useState<File | null>(null);
-  const [showPaywall, setShowPaywall] = useState(false);
+  const [selectedConversation, setSelectedConversation] = useState<any>(null);
+  const [showConversationModal, setShowConversationModal] = useState(false);
 
   // Fetch user data and hinge data
   const { data: userData } = useQuery({
@@ -69,7 +70,6 @@ export default function Home() {
       return;
     }
 
-    // Check file size (warn if over 5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast({
         title: "Large file detected",
@@ -93,394 +93,350 @@ export default function Home() {
     }
   };
 
-  const processedData = hingeData ? hingeData.rawData : null;
-  const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
-
-  // Calculate basic stats for free preview
-  const basicStats = processedData ? {
-    totalMatches: processedData.length || 0,
-    conversationsStarted: processedData.filter((item: any) => 
-      item.chats && item.chats.length > 0
-    ).length || 0,
-    averageResponseTime: "2.3 hours", // Simplified for preview
-    profileViews: Math.floor(Math.random() * 500) + 100, // Demo data
-  } : null;
-
-  const handlePremiumFeatureClick = () => {
-    setShowPaywall(true);
+  const handleUpdateData = () => {
+    fileInputRef.current?.click();
   };
 
+  // Process the Hinge data
+  let processedStats = null;
+  let conversations: any[] = [];
+  
+  if (hingeData?.rawData) {
+    const processor = new HingeDataProcessor();
+    processor.loadJsonData(hingeData.rawData);
+    const processed = processor.processAllData();
+    
+    processedStats = {
+      totalMatches: processed.totalMatches || 0,
+      totalConversations: processed.totalConversations || 0,
+      successRate: processed.successRate || 0,
+      avgMessages: processed.averageMessagesPerConversation || 0,
+      youLikedFirst: processed.youLikedFirst || 0,
+      theyLikedFirst: processed.theyLikedFirst || 0,
+      totalInteractions: (processed.totalMatches || 0) + (processed.totalConversations || 0)
+    };
+
+    // Get conversation data with message details
+    conversations = processed.conversations || [];
+  }
+
+  const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50 dark:from-purple-950 dark:via-gray-900 dark:to-pink-950">
-      {/* Navigation */}
-      <nav className="border-b bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <BarChart className="w-8 h-8 text-pink-500" />
-                <span className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">
-                  Hinge Insights
-                </span>
-              </div>
-              {isPremium && (
-                <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white">
-                  <Crown className="w-3 h-3 mr-1" />
-                  Premium
-                </Badge>
-              )}
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                {user?.profileImageUrl && (
-                  <img 
-                    src={user.profileImageUrl} 
-                    alt="Profile" 
-                    className="w-8 h-8 rounded-full object-cover"
-                  />
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 dark:from-gray-900 dark:via-purple-900 dark:to-indigo-900">
+      {/* Mobile-First Header */}
+      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-b sticky top-0 z-40">
+        <div className="max-w-sm mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Heart className="w-6 h-6 text-pink-500" />
+              <div>
+                <h1 className="text-lg font-bold text-gray-900 dark:text-white">Hinge Insights</h1>
+                {user?.email && (
+                  <p className="text-xs text-gray-500">{user.email}</p>
                 )}
-                <span className="text-sm font-medium">
-                  {user?.firstName || user?.email}
-                </span>
               </div>
-              <Button 
-                variant="ghost" 
-                size="sm"
-                onClick={() => window.location.href = '/api/logout'}
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
-              </Button>
             </div>
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => window.location.href = '/api/logout'}
+              className="text-gray-600 dark:text-gray-400"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
           </div>
         </div>
-      </nav>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-sm mx-auto px-4 py-6 space-y-6">
         {!hingeData ? (
           /* Upload Section */
-          <div className="text-center py-16">
-            <div className="max-w-2xl mx-auto">
-              <Upload className="w-16 h-16 text-pink-500 mx-auto mb-6" />
-              <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                Upload Your Hinge Data
-              </h1>
-              <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">
-                Get started by uploading your Hinge data export (JSON file) to see your dating insights.
+          <div className="space-y-6">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                Hinge Dating Analytics
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300 text-sm">
+                Upload your Hinge data to get started
               </p>
-              
-              <Card className="p-8 border-2 border-dashed border-pink-200 dark:border-pink-800 bg-white/50 dark:bg-gray-800/50">
-                <CardContent className="space-y-6">
-                  <div className="space-y-4">
-                    <FileText className="w-12 h-12 text-pink-500 mx-auto" />
-                    <div>
-                      <h3 className="text-lg font-semibold mb-2">How to get your Hinge data:</h3>
-                      <ol className="text-left text-sm text-gray-600 dark:text-gray-300 space-y-1">
-                        <li>1. Open Hinge app → Settings → Privacy → Download my data</li>
-                        <li>2. Wait for email with download link (usually 24-48 hours)</li>
-                        <li>3. Download and extract the ZIP file</li>
-                        <li>4. Upload the JSON file here</li>
-                      </ol>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".json"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                    <Button
-                      size="lg"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploadMutation.isPending}
-                      className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-lg px-8 py-3"
-                    >
-                      {uploadMutation.isPending ? (
-                        <>
-                          <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2" />
-                          Processing...
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-5 h-5 mr-2" />
-                          Choose JSON File
-                        </>
-                      )}
-                    </Button>
-                    {uploadingFile && (
-                      <p className="text-sm text-gray-600 dark:text-gray-300">
-                        Uploading: {uploadingFile.name}
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+              <Badge className="mt-2 text-xs bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                v3.3 • Corrected Initiation & Message Bubbles
+              </Badge>
             </div>
+
+            <Card className="border-2 border-dashed border-gray-200 dark:border-gray-700">
+              <CardHeader className="text-center pb-2">
+                <div className="flex items-center justify-center space-x-2 mb-2">
+                  <Upload className="w-5 h-5 text-gray-500" />
+                  <CardTitle className="text-lg">Upload Your Hinge Data</CardTitle>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Upload your matches.json file from your Hinge data export to analyze your dating journey
+                </p>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
+                  <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="font-medium mb-2">Choose your matches.json file</h3>
+                  <p className="text-sm text-gray-500 mb-4">
+                    Supports large JSON files with automatic processing
+                  </p>
+                  
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadMutation.isPending}
+                    className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700"
+                  >
+                    {uploadMutation.isPending ? (
+                      <>
+                        <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 mr-2" />
+                        Choose JSON File
+                      </>
+                    )}
+                  </Button>
+                  {uploadingFile && (
+                    <p className="text-xs text-gray-500 mt-2">
+                      Uploading: {uploadingFile.name}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-6">
+                  <h4 className="font-medium text-sm mb-3">How to get your data:</h4>
+                  <ol className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>1. Go to Hinge Settings → Account → Download My Data</li>
+                    <li>2. Wait for the email with your data export</li>
+                    <li>3. Extract the ZIP file and find matches.json</li>
+                    <li>4. Upload that file here</li>
+                  </ol>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         ) : (
           /* Dashboard Section */
-          <div className="space-y-8">
+          <div className="space-y-6">
+            {/* Header with Update Button */}
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
-                  Your Dating Insights
-                </h1>
-                <p className="text-lg text-gray-600 dark:text-gray-300 mt-2">
-                  Here's your dating journey overview
-                </p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                  Your dating journey visualized
+                </h2>
+                {processedStats && (
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {processedStats.totalInteractions.toLocaleString()} total interactions
+                  </p>
+                )}
+                <Badge className="mt-1 text-xs bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                  v3.3 • Corrected Initiation & Message Bubbles
+                </Badge>
               </div>
-              <div className="text-right">
-                <p className="text-sm text-gray-500">Last updated</p>
-                <p className="font-medium">
-                  {hingeData.processedAt ? new Date(hingeData.processedAt).toLocaleDateString() : 'Just now'}
-                </p>
-              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleUpdateData}
+                className="flex items-center space-x-1"
+              >
+                <Upload className="w-4 h-4" />
+                <span className="text-xs">Upload New</span>
+              </Button>
             </div>
 
-            {/* Basic Stats - Free Preview */}
-            {basicStats && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                      Total Matches
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-pink-600">
-                      {basicStats.totalMatches}
+            {/* Main Stats Grid */}
+            {processedStats && (
+              <div className="grid grid-cols-2 gap-4">
+                <Card className="bg-gradient-to-br from-pink-500 to-pink-600 text-white border-0">
+                  <CardContent className="p-4">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Heart className="w-5 h-5" />
+                      <span className="text-sm font-medium">Total Matches</span>
                     </div>
+                    <div className="text-2xl font-bold mb-1">
+                      {processedStats.totalMatches.toLocaleString()}
+                    </div>
+                    <p className="text-xs opacity-90">Click to explore matches</p>
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                      Conversations Started
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-purple-600">
-                      {basicStats.conversationsStarted}
+                <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
+                  <CardContent className="p-4">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <MessageCircle className="w-5 h-5" />
+                      <span className="text-sm font-medium">Conversations</span>
                     </div>
+                    <div className="text-2xl font-bold mb-1">
+                      {processedStats.totalConversations}
+                    </div>
+                    <p className="text-xs opacity-90">Click for conversation analysis</p>
                   </CardContent>
                 </Card>
 
-                <Card className="relative">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                      Avg. Response Time
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-blue-600">
-                      {isPremium ? basicStats.averageResponseTime : '---'}
+                <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white border-0">
+                  <CardContent className="p-4">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <TrendingUp className="w-5 h-5" />
+                      <span className="text-sm font-medium">Success Rate</span>
                     </div>
-                    {!isPremium && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handlePremiumFeatureClick}
-                        className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm text-white hover:bg-gray-900/30"
-                      >
-                        <Crown className="w-4 h-4 mr-1" />
-                        Premium
-                      </Button>
-                    )}
+                    <div className="text-2xl font-bold mb-1">
+                      {processedStats.successRate.toFixed(1)}%
+                    </div>
+                    <p className="text-xs opacity-90">Likes to matches</p>
                   </CardContent>
                 </Card>
 
-                <Card className="relative">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                      Profile Views
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold text-green-600">
-                      {isPremium ? basicStats.profileViews : '---'}
+                <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0">
+                  <CardContent className="p-4">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <BarChart className="w-5 h-5" />
+                      <span className="text-sm font-medium">Avg Messages</span>
                     </div>
-                    {!isPremium && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={handlePremiumFeatureClick}
-                        className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm text-white hover:bg-gray-900/30"
-                      >
-                        <Crown className="w-4 h-4 mr-1" />
-                        Premium
-                      </Button>
-                    )}
+                    <div className="text-2xl font-bold mb-1">
+                      {processedStats.avgMessages.toFixed(1)}
+                    </div>
+                    <p className="text-xs opacity-90">Per conversation</p>
                   </CardContent>
                 </Card>
               </div>
             )}
 
-            {/* Premium Feature Cards */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <Card className="relative">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-purple-500" />
-                    Match Success Rate
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {isPremium ? (
-                    <div>
-                      <div className="text-2xl font-bold text-purple-600 mb-2">73%</div>
-                      <Progress value={73} className="mb-2" />
-                      <p className="text-sm text-gray-600 dark:text-gray-300">
-                        Above average! Your profile is performing well.
-                      </p>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="text-2xl font-bold text-gray-400 mb-2">---%</div>
-                      <Progress value={0} className="mb-2" />
-                      <Button
-                        variant="ghost"
-                        onClick={handlePremiumFeatureClick}
-                        className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 backdrop-blur-sm hover:from-purple-500/20 hover:to-pink-500/20"
-                      >
-                        <Crown className="w-5 h-5 mr-2" />
-                        Unlock with Premium
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card className="relative">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <MessageCircle className="w-5 h-5 text-blue-500" />
-                    Conversation Analysis
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {isPremium ? (
-                    <div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span className="text-sm">Opening lines</span>
-                          <span className="text-sm font-medium text-green-600">Good</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-sm">Response rate</span>
-                          <span className="text-sm font-medium text-yellow-600">Average</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-sm">Engagement</span>
-                          <span className="text-sm font-medium text-green-600">High</span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <div className="space-y-2 opacity-50">
-                        <div className="flex justify-between">
-                          <span className="text-sm">Opening lines</span>
-                          <span className="text-sm">---</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-sm">Response rate</span>
-                          <span className="text-sm">---</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-sm">Engagement</span>
-                          <span className="text-sm">---</span>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        onClick={handlePremiumFeatureClick}
-                        className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-purple-500/10 backdrop-blur-sm hover:from-blue-500/20 hover:to-purple-500/20"
-                      >
-                        <Crown className="w-5 h-5 mr-2" />
-                        Unlock with Premium
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card className="relative">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="w-5 h-5 text-green-500" />
-                    AI Recommendations
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {isPremium ? (
-                    <div>
-                      <ul className="space-y-2 text-sm">
-                        <li className="flex items-start gap-2">
-                          <span className="text-green-500">•</span>
-                          Update your photos with more outdoor activities
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="text-yellow-500">•</span>
-                          Try asking more questions in conversations
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span className="text-blue-500">•</span>
-                          Your response time is optimal
-                        </li>
-                      </ul>
-                    </div>
-                  ) : (
-                    <div>
-                      <ul className="space-y-2 text-sm opacity-50">
-                        <li className="flex items-start gap-2">
-                          <span>•</span>
-                          Personalized insights available with premium
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span>•</span>
-                          AI-powered profile optimization tips
-                        </li>
-                        <li className="flex items-start gap-2">
-                          <span>•</span>
-                          Conversation improvement suggestions
-                        </li>
-                      </ul>
-                      <Button
-                        variant="ghost"
-                        onClick={handlePremiumFeatureClick}
-                        className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-blue-500/10 backdrop-blur-sm hover:from-green-500/20 hover:to-blue-500/20"
-                      >
-                        <Crown className="w-5 h-5 mr-2" />
-                        Unlock with Premium
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+            {/* Tab Navigation */}
+            <div className="flex space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+              <Button variant="ghost" size="sm" className="flex-1 bg-white dark:bg-gray-700 shadow-sm">
+                Overview
+              </Button>
+              <Button variant="ghost" size="sm" className="flex-1 text-gray-600 dark:text-gray-400">
+                Initiation
+              </Button>
+              <Button variant="ghost" size="sm" className="flex-1 text-gray-600 dark:text-gray-400">
+                Insights
+              </Button>
             </div>
 
-            {/* Upgrade CTA */}
-            {!isPremium && (
-              <Card className="bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-950 dark:to-purple-950 border-pink-200 dark:border-pink-800">
-                <CardContent className="p-8 text-center">
-                  <Crown className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold mb-2">Unlock Your Full Potential</h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto">
-                    Get AI-powered insights, detailed analytics, and personalized recommendations 
-                    to improve your dating success rate by up to 34%.
+            {/* Conversation Previews - Free (3 conversations) */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                Recent Conversations
+              </h3>
+              
+              {conversations.slice(0, 3).map((conv, index) => (
+                <Card 
+                  key={index} 
+                  className="cursor-pointer hover:shadow-md transition-shadow"
+                  onClick={() => {
+                    setSelectedConversation(conv);
+                    setShowConversationModal(true);
+                  }}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium text-gray-900 dark:text-white">
+                        {conv.matchName || `Match ${index + 1}`}
+                      </h4>
+                      <Badge variant="secondary" className="text-xs">
+                        {conv.messages?.length || 0} messages
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                      {conv.lastMessage || "No messages yet"}
+                    </p>
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="text-xs text-gray-500">
+                        {conv.duration || "0.0h"} duration
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {conv.lastMessageDate || "No date"}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+
+              {/* Premium Conversations Locked */}
+              {conversations.length > 3 && (
+                <Card className="relative">
+                  <CardContent className="p-4 opacity-50">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium text-gray-900 dark:text-white">
+                        {conversations.length - 3} More Conversations
+                      </h4>
+                      <Lock className="w-4 h-4 text-gray-500" />
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Unlock detailed conversation analysis and view all your matches
+                    </p>
+                  </CardContent>
+                  <div className="absolute inset-0 bg-gradient-to-r from-pink-500/10 to-purple-500/10 backdrop-blur-[1px] rounded-lg flex items-center justify-center">
+                    <Link href="/subscribe">
+                      <Button className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700">
+                        <Lock className="w-4 h-4 mr-2" />
+                        Upgrade to Premium
+                      </Button>
+                    </Link>
+                  </div>
+                </Card>
+              )}
+            </div>
+
+            {/* Who Liked First Chart */}
+            {processedStats && (
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg">Who Liked First</CardTitle>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Analysis of initial like patterns
                   </p>
-                  <Link href="/subscribe">
-                    <Button className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-lg px-8 py-3">
-                      <Crown className="w-5 h-5 mr-2" />
-                      Upgrade to Premium - $9.99/mo
-                    </Button>
-                  </Link>
-                  <p className="text-sm text-gray-500 mt-2">7-day free trial • Cancel anytime</p>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Simple pie chart representation */}
+                    <div className="flex items-center justify-center">
+                      <div className="relative w-32 h-32">
+                        <div className="absolute inset-0 rounded-full" style={{
+                          background: `conic-gradient(#3b82f6 0deg ${(processedStats.youLikedFirst / (processedStats.youLikedFirst + processedStats.theyLikedFirst)) * 360}deg, #ef4444 ${(processedStats.youLikedFirst / (processedStats.youLikedFirst + processedStats.theyLikedFirst)) * 360}deg 360deg)`
+                        }}></div>
+                        <div className="absolute inset-2 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center">
+                          <div className="text-center">
+                            <div className="text-lg font-bold">
+                              {Math.round((processedStats.youLikedFirst / (processedStats.youLikedFirst + processedStats.theyLikedFirst)) * 100)}%
+                            </div>
+                            <div className="text-xs text-gray-500">You</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-4 text-center">
+                      <div>
+                        <div className="text-lg font-bold text-blue-600">
+                          {processedStats.youLikedFirst}
+                        </div>
+                        <div className="text-xs text-gray-600 dark:text-gray-400">
+                          You Liked → You Messaged
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-red-500">
+                          {processedStats.theyLikedFirst}
+                        </div>
+                        <div className="text-xs text-gray-600 dark:text-gray-400">
+                          They Liked → They Messaged
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             )}
@@ -488,19 +444,70 @@ export default function Home() {
         )}
       </div>
 
-      {/* Paywall Overlay */}
-      <PaywallOverlay
-        isVisible={showPaywall}
-        title="Unlock Premium Insights"
-        description="Get detailed analytics and AI-powered recommendations to improve your dating success."
-        features={[
-          "Advanced conversation analysis",
-          "AI-powered profile optimization",
-          "Success rate tracking",
-          "Personalized recommendations",
-          "Export reports (PDF/CSV)"
-        ]}
-        icon={<Crown className="w-8 h-8" />}
+      {/* Conversation Detail Modal */}
+      <Dialog open={showConversationModal} onOpenChange={setShowConversationModal}>
+        <DialogContent className="max-w-sm mx-auto max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <MessageCircle className="w-5 h-5 text-blue-500" />
+                <DialogTitle>Conversation Deep Dive</DialogTitle>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowConversationModal(false)}
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Detailed analysis of your {selectedConversation?.messages?.length || 0} conversations with enhanced message visualization
+            </p>
+          </DialogHeader>
+          
+          {selectedConversation && (
+            <div className="space-y-4">
+              {selectedConversation.messages?.slice(0, isPremium ? undefined : 5).map((message: any, index: number) => (
+                <div key={index} className={`p-3 rounded-lg ${
+                  message.sender === 'You' 
+                    ? 'bg-blue-500 text-white ml-8' 
+                    : 'bg-gray-200 dark:bg-gray-700 mr-8'
+                }`}>
+                  <div className="text-xs opacity-75 mb-1">
+                    {message.sender} • {message.timestamp || 'No timestamp'}
+                  </div>
+                  <div className="text-sm">
+                    {message.body || message.text || 'No message content'}
+                  </div>
+                </div>
+              ))}
+              
+              {!isPremium && selectedConversation.messages?.length > 5 && (
+                <div className="text-center p-4 bg-gradient-to-r from-pink-50 to-purple-50 dark:from-pink-900/20 dark:to-purple-900/20 rounded-lg">
+                  <Lock className="w-6 h-6 mx-auto mb-2 text-gray-500" />
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    {selectedConversation.messages.length - 5} more messages available with Premium
+                  </p>
+                  <Link href="/subscribe">
+                    <Button size="sm" className="bg-gradient-to-r from-pink-500 to-purple-600">
+                      Upgrade to Premium
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Hidden file input for data updates */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json"
+        onChange={handleFileUpload}
+        className="hidden"
       />
     </div>
   );

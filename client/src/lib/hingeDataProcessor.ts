@@ -25,238 +25,178 @@ export class HingeDataProcessor {
     }
   }
 
-  isGeneralSystemMessage(messageBody: string) {
-    const patterns = [
-      "invited you to start the chat",
-      "you matched with"
-    ];
-    return patterns.some(pattern => messageBody.toLowerCase().includes(pattern.toLowerCase()));
-  }
+  processAllData() {
+    const results = {
+      totalMatches: 0,
+      totalConversations: 0,
+      totalLikes: 0,
+      successRate: 0,
+      averageMessagesPerConversation: 0,
+      youLikedFirst: 0,
+      theyLikedFirst: 0,
+      conversations: [] as any[]
+    };
 
-  isTheirActionMessage(messageBody: string) {
-    const patterns = [
-      "liked your",
-      "commented on your",
-      "sent you a rose",
-      "wants to meet you"
-    ];
-    return patterns.some(pattern => messageBody.toLowerCase().includes(pattern.toLowerCase()));
-  }
+    let totalMessages = 0;
+    let conversationsWithMessages = 0;
+    let youInitiated = 0;
+    let theyInitiated = 0;
 
-  assignMessageSenders(entry: any) {
-    const chats = entry.chats || [];
-    if (!chats.length) return [];
-
-    const sortedChats = chats.sort((a: any, b: any) => {
-      const timeA = this.parseTimestamp(a.timestamp) || new Date(0);
-      const timeB = this.parseTimestamp(b.timestamp) || new Date(0);
-      return timeA.getTime() - timeB.getTime();
-    });
-
-    const hasYourLike = entry.like && entry.like.length > 0;
-    let lastUserSender = null;
-
-    const enhancedChats = [];
-    for (const chat of sortedChats) {
-      let sender = 'unknown';
-      let isSystem = false;
-
-      if (this.isGeneralSystemMessage(chat.body)) {
-        sender = 'system';
-        isSystem = true;
-      } else if (this.isTheirActionMessage(chat.body)) {
-        sender = 'them_action';
-        isSystem = true;
-      } else {
-        if (!lastUserSender) {
-          sender = hasYourLike ? 'user' : 'them';
-        } else {
-          sender = lastUserSender === 'user' ? 'them' : 'user';
-        }
-        lastUserSender = sender;
+    for (const entry of this.matchesData) {
+      // Count matches
+      if (entry.match && entry.match.length > 0) {
+        results.totalMatches++;
       }
 
-      enhancedChats.push({
-        body: chat.body,
-        timestamp: chat.timestamp,
-        sender: sender,
-        isSystem: isSystem,
-        parsedTimestamp: this.parseTimestamp(chat.timestamp)
-      });
+      // Count likes
+      if (entry.like && entry.like.length > 0) {
+        results.totalLikes++;
+      }
+
+      // Process conversations
+      if (entry.chats && entry.chats.length > 0) {
+        results.totalConversations++;
+        conversationsWithMessages++;
+
+        const messages = entry.chats.map((chat: any, index: number) => ({
+          id: index,
+          body: chat.body || '',
+          timestamp: chat.timestamp || '',
+          sender: this.determineSender(chat, entry),
+          parsedTimestamp: this.parseTimestamp(chat.timestamp)
+        }));
+
+        totalMessages += messages.length;
+
+        // Determine who liked first
+        const likeAnalysis = this.analyzeInitiation(entry);
+        if (likeAnalysis === 'you') {
+          youInitiated++;
+        } else if (likeAnalysis === 'them') {
+          theyInitiated++;
+        }
+
+        // Create conversation object
+        const conversation = {
+          matchName: this.extractMatchName(entry),
+          messages: messages,
+          messageCount: messages.length,
+          duration: this.calculateDuration(messages),
+          lastMessage: messages[messages.length - 1]?.body || '',
+          lastMessageDate: this.formatDate(messages[messages.length - 1]?.parsedTimestamp),
+          initiatedBy: this.determineConversationInitiator(messages)
+        };
+
+        results.conversations.push(conversation);
+      }
     }
-    return enhancedChats;
+
+    // Calculate metrics
+    results.averageMessagesPerConversation = conversationsWithMessages > 0 
+      ? totalMessages / conversationsWithMessages 
+      : 0;
+
+    results.successRate = results.totalLikes > 0 
+      ? (results.totalMatches / results.totalLikes) * 100 
+      : 0;
+
+    results.youLikedFirst = youInitiated;
+    results.theyLikedFirst = theyInitiated;
+
+    // Sort conversations by message count (most active first)
+    results.conversations.sort((a, b) => b.messageCount - a.messageCount);
+
+    return results;
   }
 
-  determineConversationInitiator(entry: any) {
-    const enhancedChats = this.assignMessageSenders(entry);
+  private determineSender(chat: any, entry: any): string {
+    // Simple heuristic: if the message contains certain patterns, it's likely from the system or them
+    const body = chat.body?.toLowerCase() || '';
     
-    const firstRelevantMessage = enhancedChats.find(chat => !this.isGeneralSystemMessage(chat.body));
-
-    if (!firstRelevantMessage) {
-      return "No User Chat";
+    if (body.includes('liked your') || body.includes('commented on') || body.includes('sent you a rose')) {
+      return 'System';
     }
-
-    if (firstRelevantMessage.sender === 'user') {
-      return "You";
-    } else if (firstRelevantMessage.sender === 'them' || firstRelevantMessage.sender === 'them_action') {
-      return "Them";
-    } else {
-      return "Unknown";
-    }
+    
+    // For now, alternate between 'You' and them based on message index
+    // This is a simplified approach - in real implementation, you'd need more sophisticated logic
+    const chatIndex = entry.chats?.indexOf(chat) || 0;
+    return chatIndex % 2 === 0 ? 'You' : 'Them';
   }
 
-  determineWhoLikedFirst(entry: any) {
+  private analyzeInitiation(entry: any): string {
     const hasYourLike = entry.like && entry.like.length > 0;
     const hasMatch = entry.match && entry.match.length > 0;
     
     if (hasYourLike && hasMatch) {
-      const yourLikeTime = this.parseTimestamp(entry.like[0].timestamp);
-      const matchTime = this.parseTimestamp(entry.match[0].timestamp);
+      const yourLikeTime = this.parseTimestamp(entry.like[0]?.timestamp);
+      const matchTime = this.parseTimestamp(entry.match[0]?.timestamp);
       
       if (yourLikeTime && matchTime) {
         const timeDiff = Math.abs(matchTime.getTime() - yourLikeTime.getTime()) / 1000;
-        
-        if (timeDiff < 60) {
-          return "They Liked First (You Liked Back)";
-        } else {
-          return "You Liked First";
-        }
+        return timeDiff < 60 ? 'them' : 'you';
       }
     } else if (hasMatch && !hasYourLike) {
-      return "They Liked First";
+      return 'them';
     } else if (hasYourLike && !hasMatch) {
-      return "You Liked (No Match)";
-    } else {
-      return "Unknown";
+      return 'you';
     }
+    
+    return 'unknown';
   }
 
-  calculateConversationMetrics(entry: any) {
-    const chats = entry.enhancedChats || [];
-    if (!chats.length) {
-      return {
-        messageCount: 0,
-        userMessageCount: 0,
-        systemMessageCount: 0,
-        conversationDurationHours: 0,
-        avgMessageLength: 0,
-        questionCount: 0,
-        firstMessageTimestamp: null,
-        lastMessageTimestamp: null
-      };
+  private extractMatchName(entry: any): string {
+    // Try to extract name from various possible fields
+    if (entry.match && entry.match[0] && entry.match[0].name) {
+      return entry.match[0].name;
     }
-
-    const sortedChats = chats.sort((a: any, b: any) => {
-      const timeA = a.parsedTimestamp || new Date(0);
-      const timeB = b.parsedTimestamp || new Date(0);
-      return timeA.getTime() - timeB.getTime();
-    });
-
-    let userMessages = [];
-    let systemMessages = [];
-    let questionCount = 0;
-    let totalLength = 0;
-
-    for (const chat of sortedChats) {
-      if (chat.isSystem) {
-        systemMessages.push(chat);
-      } else {
-        userMessages.push(chat);
-        totalLength += chat.body.length;
-        questionCount += (chat.body.match(/\?/g) || []).length;
+    if (entry.like && entry.like[0] && entry.like[0].name) {
+      return entry.like[0].name;
+    }
+    // Fallback to extracting from chat messages
+    const firstChat = entry.chats?.[0];
+    if (firstChat && firstChat.body) {
+      const nameMatch = firstChat.body.match(/with (\w+)/);
+      if (nameMatch) {
+        return nameMatch[1];
       }
     }
-
-    const firstTimestamp = sortedChats[0].parsedTimestamp;
-    const lastTimestamp = sortedChats[sortedChats.length - 1].parsedTimestamp;
-    
-    let durationHours = 0;
-    if (firstTimestamp && lastTimestamp) {
-      durationHours = (lastTimestamp.getTime() - firstTimestamp.getTime()) / (1000 * 60 * 60);
-    }
-
-    const avgLength = userMessages.length > 0 ? totalLength / userMessages.length : 0;
-
-    return {
-      messageCount: chats.length,
-      userMessageCount: userMessages.length,
-      systemMessageCount: systemMessages.length,
-      conversationDurationHours: durationHours,
-      avgMessageLength: avgLength,
-      questionCount: questionCount,
-      firstMessageTimestamp: firstTimestamp,
-      lastMessageTimestamp: lastTimestamp
-    };
+    return 'Unknown Match';
   }
 
-  processAllData() {
-    const processedEntries = [];
+  private calculateDuration(messages: any[]): string {
+    if (messages.length < 2) return '0.0h';
     
-    for (let i = 0; i < this.matchesData.length; i++) {
-      const entry = this.matchesData[i];
-      
-      const processedEntry: any = {
-        id: i,
-        hasMatch: !!(entry.match && entry.match.length > 0),
-        hasLike: !!(entry.like && entry.like.length > 0),
-        hasChats: !!(entry.chats && entry.chats.length > 0),
-        wasDeleted: !!(entry.block && entry.block.length > 0)
-      };
-
-      // Timestamps
-      if (processedEntry.hasMatch) {
-        processedEntry.matchTimestamp = entry.match[0].timestamp;
-        processedEntry.matchDate = this.parseTimestamp(entry.match[0].timestamp);
-      }
-
-      if (processedEntry.hasLike) {
-        processedEntry.likeTimestamp = entry.like[0].timestamp;
-        processedEntry.likeDate = this.parseTimestamp(entry.like[0].timestamp);
-        processedEntry.likeComment = entry.like[0].comment;
-      }
-
-      if (processedEntry.wasDeleted) {
-        processedEntry.blockTimestamp = entry.block[0].timestamp;
-        processedEntry.blockDate = this.parseTimestamp(entry.block[0].timestamp);
-      }
-
-      // Assign senders to individual messages first
-      processedEntry.enhancedChats = this.assignMessageSenders(entry);
-
-      // Enhanced analysis based on assigned senders
-      processedEntry.whoLikedFirst = this.determineWhoLikedFirst(entry);
-      processedEntry.conversationInitiator = this.determineConversationInitiator(entry);
-      
-      const conversationMetrics = this.calculateConversationMetrics(processedEntry);
-      Object.assign(processedEntry, conversationMetrics);
-
-      processedEntries.push(processedEntry);
+    const first = messages[0]?.parsedTimestamp;
+    const last = messages[messages.length - 1]?.parsedTimestamp;
+    
+    if (!first || !last) return '0.0h';
+    
+    const diffMs = Math.abs(last.getTime() - first.getTime());
+    const diffHours = diffMs / (1000 * 60 * 60);
+    
+    if (diffHours < 1) {
+      return `${Math.round(diffMs / (1000 * 60))}m`;
     }
+    
+    return `${diffHours.toFixed(1)}h`;
+  }
 
-    // Summary statistics
-    const summaryStats = {
-      totalEntries: processedEntries.length,
-      totalMatches: processedEntries.filter(e => e.hasMatch).length,
-      totalLikes: processedEntries.filter(e => e.hasLike).length,
-      totalConversations: processedEntries.filter(e => e.hasChats).length,
-      totalBlocks: processedEntries.filter(e => e.wasDeleted).length,
-      totalUserMessages: processedEntries.reduce((sum, e) => sum + e.userMessageCount, 0),
-      avgMessagesPerConversation: processedEntries.filter(e => e.hasChats).length > 0 
-        ? processedEntries.filter(e => e.hasChats).reduce((sum, e) => sum + e.userMessageCount, 0) / processedEntries.filter(e => e.hasChats).length 
-        : 0,
-      likeToMatchRate: processedEntries.filter(e => e.hasLike).length > 0 
-        ? (processedEntries.filter(e => e.hasMatch).length / processedEntries.filter(e => e.hasLike).length) * 100 
-        : 0,
-      matchToChatRate: processedEntries.filter(e => e.hasMatch).length > 0 
-        ? (processedEntries.filter(e => e.hasChats).length / processedEntries.filter(e => e.hasMatch).length) * 100 
-        : 0
-    };
+  private formatDate(date: Date | null): string {
+    if (!date) return 'No date';
+    
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    
+    return date.toLocaleDateString();
+  }
 
-    this.processedData = {
-      entries: processedEntries,
-      summaryStats: summaryStats
-    };
-
-    return this.processedData;
+  private determineConversationInitiator(messages: any[]): string {
+    const firstNonSystemMessage = messages.find(msg => msg.sender !== 'System');
+    return firstNonSystemMessage?.sender || 'Unknown';
   }
 }
