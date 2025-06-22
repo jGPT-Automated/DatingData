@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import Stripe from "stripe";
 import { storage } from "./storage";
 import { insertHingeDataSchema } from "@shared/schema";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -13,35 +14,32 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
 
-  // Mock authentication middleware for demo purposes
-  app.use((req, res, next) => {
-    // In a real app, this would validate JWT tokens or sessions
-    // For demo, we'll create a mock user
-    if (!req.user) {
-      req.user = {
-        id: 1,
-        username: "demo_user",
-        email: "demo@example.com",
-        isPremium: false,
-        stripeCustomerId: null,
-        stripeSubscriptionId: null,
-        createdAt: new Date()
-      };
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
     }
-    next();
   });
 
   // Get current user and subscription status
-  app.get("/api/user", async (req, res) => {
+  app.get("/api/user", isAuthenticated, async (req: any, res) => {
     try {
-      const user = req.user;
-      const subscription = await storage.getSubscription(user.id);
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const subscription = await storage.getSubscription(userId);
       
       res.json({
         ...user,
         subscription: subscription || null,
-        isPremium: user.isPremium || (subscription?.status === 'active')
+        isPremium: user?.isPremium || (subscription?.status === 'active')
       });
     } catch (error: any) {
       res.status(500).json({ message: "Error fetching user: " + error.message });
@@ -49,17 +47,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Upload and process Hinge data
-  app.post("/api/upload-hinge-data", async (req, res) => {
+  app.post("/api/upload-hinge-data", isAuthenticated, async (req: any, res) => {
     try {
       const { rawData } = req.body;
-      const user = req.user;
+      const userId = req.user.claims.sub;
       
       if (!rawData) {
         return res.status(400).json({ message: "Raw data is required" });
       }
 
+      // Validate JSON format
+      try {
+        JSON.parse(JSON.stringify(rawData));
+      } catch (e) {
+        return res.status(400).json({ message: "Invalid JSON format" });
+      }
+
       const hingeData = await storage.saveHingeData({
-        userId: user.id,
+        userId: userId,
         rawData: JSON.stringify(rawData)
       });
 
@@ -70,10 +75,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get processed Hinge data
-  app.get("/api/hinge-data", async (req, res) => {
+  app.get("/api/hinge-data", isAuthenticated, async (req: any, res) => {
     try {
-      const user = req.user;
-      const hingeData = await storage.getHingeData(user.id);
+      const userId = req.user.claims.sub;
+      const hingeData = await storage.getHingeData(userId);
       
       if (!hingeData) {
         return res.status(404).json({ message: "No Hinge data found" });
@@ -90,11 +95,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create or get subscription
-  app.post('/api/get-or-create-subscription', async (req, res) => {
+  app.post('/api/get-or-create-subscription', isAuthenticated, async (req: any, res) => {
     try {
-      const user = req.user;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
 
-      if (user.stripeSubscriptionId) {
+      if (user?.stripeSubscriptionId) {
         const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
 
         res.json({
@@ -104,16 +110,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
       
-      if (!user.email) {
+      if (!user?.email) {
         throw new Error('No user email on file');
       }
 
       const customer = await stripe.customers.create({
         email: user.email,
-        name: user.username,
+        name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
       });
 
-      await storage.updateUserStripeInfo(user.id, customer.id);
+      await storage.updateUserStripeInfo(userId, customer.id);
 
       const subscription = await stripe.subscriptions.create({
         customer: customer.id,
@@ -124,9 +130,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         expand: ['latest_invoice.payment_intent'],
       });
 
-      await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
+      await storage.updateUserStripeInfo(userId, customer.id, subscription.id);
       await storage.createSubscription({
-        userId: user.id,
+        userId: userId,
         stripeSubscriptionId: subscription.id,
         status: subscription.status,
         currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000) : null

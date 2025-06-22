@@ -1,138 +1,127 @@
-import { users, hingeData, subscriptions, type User, type InsertUser, type HingeData, type InsertHingeData, type Subscription, type InsertSubscription } from "@shared/schema";
+import {
+  users,
+  hingeData,
+  subscriptions,
+  type User,
+  type UpsertUser,
+  type HingeData,
+  type InsertHingeData,
+  type Subscription,
+  type InsertSubscription,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
+// Interface for storage operations
 export interface IStorage {
-  getUser(id: number): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  // User operations (required for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Additional user operations
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
-  updateUserPremiumStatus(id: number, isPremium: boolean): Promise<User>;
-  updateUserStripeInfo(id: number, customerId: string, subscriptionId?: string): Promise<User>;
+  updateUserPremiumStatus(id: string, isPremium: boolean): Promise<User>;
+  updateUserStripeInfo(id: string, customerId: string, subscriptionId?: string): Promise<User>;
   
-  getHingeData(userId: number): Promise<HingeData | undefined>;
-  saveHingeData(data: InsertHingeData & { userId: number }): Promise<HingeData>;
+  // Hinge data operations
+  getHingeData(userId: string): Promise<HingeData | undefined>;
+  saveHingeData(data: InsertHingeData & { userId: string }): Promise<HingeData>;
   
-  getSubscription(userId: number): Promise<Subscription | undefined>;
-  createSubscription(subscription: InsertSubscription & { userId: number }): Promise<Subscription>;
+  // Subscription operations
+  getSubscription(userId: string): Promise<Subscription | undefined>;
+  createSubscription(subscription: InsertSubscription & { userId: string }): Promise<Subscription>;
   updateSubscriptionStatus(stripeSubscriptionId: string, status: string): Promise<Subscription | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private hingeData: Map<number, HingeData>;
-  private subscriptions: Map<number, Subscription[]>;
-  currentUserId: number;
-  currentHingeDataId: number;
-  currentSubscriptionId: number;
-
-  constructor() {
-    this.users = new Map();
-    this.hingeData = new Map();
-    this.subscriptions = new Map();
-    this.currentUserId = 1;
-    this.currentHingeDataId = 1;
-    this.currentSubscriptionId = 1;
-  }
-
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.email === email,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = { 
-      ...insertUser, 
-      id, 
-      isPremium: false,
-      stripeCustomerId: null,
-      stripeSubscriptionId: null,
-      createdAt: new Date()
-    };
-    this.users.set(id, user);
+export class DatabaseStorage implements IStorage {
+  // User operations (required for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
 
-  async updateUserPremiumStatus(id: number, isPremium: boolean): Promise<User> {
-    const user = this.users.get(id);
-    if (!user) throw new Error('User not found');
-    
-    const updatedUser = { ...user, isPremium };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
   }
 
-  async updateUserStripeInfo(id: number, customerId: string, subscriptionId?: string): Promise<User> {
-    const user = this.users.get(id);
-    if (!user) throw new Error('User not found');
-    
-    const updatedUser = { 
-      ...user, 
-      stripeCustomerId: customerId,
-      stripeSubscriptionId: subscriptionId || user.stripeSubscriptionId
-    };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+  // Additional user operations
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
   }
 
-  async getHingeData(userId: number): Promise<HingeData | undefined> {
-    return this.hingeData.get(userId);
+  async updateUserPremiumStatus(id: string, isPremium: boolean): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ isPremium, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
   }
 
-  async saveHingeData(data: InsertHingeData & { userId: number }): Promise<HingeData> {
-    const id = this.currentHingeDataId++;
-    const hingeDataEntry: HingeData = {
-      id,
-      userId: data.userId,
-      rawData: data.rawData,
-      processedAt: new Date()
-    };
-    this.hingeData.set(data.userId, hingeDataEntry);
-    return hingeDataEntry;
+  async updateUserStripeInfo(id: string, customerId: string, subscriptionId?: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        stripeCustomerId: customerId, 
+        stripeSubscriptionId: subscriptionId,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
   }
 
-  async getSubscription(userId: number): Promise<Subscription | undefined> {
-    const userSubscriptions = this.subscriptions.get(userId) || [];
-    return userSubscriptions.find(sub => sub.status === 'active');
+  // Hinge data operations
+  async getHingeData(userId: string): Promise<HingeData | undefined> {
+    const [data] = await db.select().from(hingeData).where(eq(hingeData.userId, userId));
+    return data;
   }
 
-  async createSubscription(subscription: InsertSubscription & { userId: number }): Promise<Subscription> {
-    const id = this.currentSubscriptionId++;
-    const sub: Subscription = {
-      id,
-      userId: subscription.userId,
-      stripeSubscriptionId: subscription.stripeSubscriptionId,
-      status: subscription.status,
-      currentPeriodEnd: subscription.currentPeriodEnd,
-      createdAt: new Date()
-    };
-    
-    const userSubs = this.subscriptions.get(subscription.userId) || [];
-    userSubs.push(sub);
-    this.subscriptions.set(subscription.userId, userSubs);
-    return sub;
+  async saveHingeData(data: InsertHingeData & { userId: string }): Promise<HingeData> {
+    const [savedData] = await db
+      .insert(hingeData)
+      .values(data)
+      .returning();
+    return savedData;
+  }
+
+  // Subscription operations
+  async getSubscription(userId: string): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, userId));
+    return subscription;
+  }
+
+  async createSubscription(subscription: InsertSubscription & { userId: string }): Promise<Subscription> {
+    const [newSubscription] = await db
+      .insert(subscriptions)
+      .values(subscription)
+      .returning();
+    return newSubscription;
   }
 
   async updateSubscriptionStatus(stripeSubscriptionId: string, status: string): Promise<Subscription | undefined> {
-    for (const [userId, subs] of this.subscriptions.entries()) {
-      const sub = subs.find(s => s.stripeSubscriptionId === stripeSubscriptionId);
-      if (sub) {
-        sub.status = status;
-        return sub;
-      }
-    }
-    return undefined;
+    const [subscription] = await db
+      .update(subscriptions)
+      .set({ status })
+      .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId))
+      .returning();
+    return subscription;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
