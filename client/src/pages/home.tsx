@@ -69,6 +69,14 @@ export default function Home() {
       return;
     }
 
+    // Check file size (warn if over 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Large file detected",
+        description: "This file is quite large. Upload may take a moment...",
+      });
+    }
+
     setUploadingFile(file);
 
     try {
