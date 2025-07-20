@@ -123,17 +123,19 @@ export default function Home() {
   const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 dark:from-gray-900 dark:via-purple-900 dark:to-indigo-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Mobile-First Header */}
-      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-b sticky top-0 z-40">
-        <div className="max-w-sm mx-auto px-4 py-4">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm">
+        <div className="max-w-lg mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Heart className="w-6 h-6 text-pink-500" />
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                <Heart className="w-5 h-5 text-white" />
+              </div>
               <div>
-                <h1 className="text-lg font-bold text-gray-900 dark:text-white">Hinge Insights</h1>
+                <h1 className="text-xl font-bold text-slate-900 dark:text-white">InsightEdge</h1>
                 {user?.email && (
-                  <p className="text-xs text-gray-500">{user.email}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
                 )}
               </div>
             </div>
@@ -141,7 +143,7 @@ export default function Home() {
               variant="ghost" 
               size="sm"
               onClick={() => window.location.href = '/api/logout'}
-              className="text-gray-600 dark:text-gray-400"
+              className="text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
             >
               <LogOut className="w-4 h-4" />
             </Button>
@@ -149,37 +151,46 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="max-w-sm mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-lg mx-auto px-6 py-8 space-y-8">
         {!hingeData ? (
           /* Upload Section */
           <div className="space-y-6">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                Hinge Dating Analytics
-              </h2>
-              <p className="text-gray-600 dark:text-gray-300 text-sm">
-                Upload your Hinge data to get started
-              </p>
-              <Badge className="mt-2 text-xs bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                v3.3 • Corrected Initiation & Message Bubbles
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto shadow-lg">
+                <Heart className="w-8 h-8 text-white" />
+              </div>
+              <div>
+                <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+                  InsightEdge Analytics
+                </h2>
+                <p className="text-slate-600 dark:text-slate-300 text-base">
+                  Upload your Hinge data to unlock insights
+                </p>
+              </div>
+              <Badge className="text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-700">
+                v3.3 • Enhanced Analytics
               </Badge>
             </div>
 
-            <Card className="border-2 border-dashed border-gray-200 dark:border-gray-700">
-              <CardHeader className="text-center pb-2">
-                <div className="flex items-center justify-center space-x-2 mb-2">
-                  <Upload className="w-5 h-5 text-gray-500" />
-                  <CardTitle className="text-lg">Upload Your Hinge Data</CardTitle>
+            <Card className="border-0 shadow-xl bg-white dark:bg-slate-800">
+              <CardHeader className="text-center pb-4">
+                <div className="flex items-center justify-center space-x-3 mb-4">
+                  <div className="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
+                    <Upload className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <CardTitle className="text-xl text-slate-900 dark:text-white">Upload Your Data</CardTitle>
                 </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-slate-600 dark:text-slate-400">
                   Upload your matches.json file from your Hinge data export to analyze your dating journey
                 </p>
               </CardHeader>
               <CardContent className="pt-0">
-                <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
-                  <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="font-medium mb-2">Choose your matches.json file</h3>
-                  <p className="text-sm text-gray-500 mb-4">
+                <div className="border-2 border-dashed border-slate-200 dark:border-slate-600 rounded-xl p-8 text-center bg-slate-50 dark:bg-slate-700/50">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                    <FileText className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Choose your matches.json file</h3>
+                  <p className="text-slate-600 dark:text-slate-400 mb-6">
                     Supports large JSON files with automatic processing
                   </p>
                   
@@ -193,16 +204,16 @@ export default function Home() {
                   <Button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploadMutation.isPending}
-                    className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700"
+                    className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-base font-semibold"
                   >
                     {uploadMutation.isPending ? (
                       <>
-                        <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                        <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-3" />
                         Processing...
                       </>
                     ) : (
                       <>
-                        <Upload className="w-4 h-4 mr-2" />
+                        <Upload className="w-5 h-5 mr-3" />
                         Choose JSON File
                       </>
                     )}
@@ -258,55 +269,71 @@ export default function Home() {
             {/* Main Stats Grid */}
             {processedStats && (
               <div className="grid grid-cols-2 gap-4">
-                <Card className="bg-gradient-to-br from-pink-500 to-pink-600 text-white border-0">
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Heart className="w-5 h-5" />
-                      <span className="text-sm font-medium">Total Matches</span>
+                <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="p-2 bg-white/20 rounded-lg">
+                        <Heart className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs opacity-75 bg-white/10 px-2 py-1 rounded-full">
+                        Matches
+                      </div>
                     </div>
                     <div className="text-2xl font-bold mb-1">
                       {processedStats.totalMatches.toLocaleString()}
                     </div>
-                    <p className="text-xs opacity-90">Click to explore matches</p>
+                    <p className="text-xs opacity-80">Total connections made</p>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <MessageCircle className="w-5 h-5" />
-                      <span className="text-sm font-medium">Conversations</span>
+                <Card className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="p-2 bg-white/20 rounded-lg">
+                        <MessageCircle className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs opacity-75 bg-white/10 px-2 py-1 rounded-full">
+                        Chats
+                      </div>
                     </div>
                     <div className="text-2xl font-bold mb-1">
                       {processedStats.totalConversations}
                     </div>
-                    <p className="text-xs opacity-90">Click for conversation analysis</p>
+                    <p className="text-xs opacity-80">Active conversations</p>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white border-0">
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <TrendingUp className="w-5 h-5" />
-                      <span className="text-sm font-medium">Success Rate</span>
+                <Card className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="p-2 bg-white/20 rounded-lg">
+                        <TrendingUp className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs opacity-75 bg-white/10 px-2 py-1 rounded-full">
+                        Rate
+                      </div>
                     </div>
                     <div className="text-2xl font-bold mb-1">
                       {processedStats.successRate.toFixed(1)}%
                     </div>
-                    <p className="text-xs opacity-90">Likes to matches</p>
+                    <p className="text-xs opacity-80">Success rate</p>
                   </CardContent>
                 </Card>
 
-                <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white border-0">
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <BarChart className="w-5 h-5" />
-                      <span className="text-sm font-medium">Avg Messages</span>
+                <Card className="bg-gradient-to-br from-orange-500 to-red-500 text-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="p-2 bg-white/20 rounded-lg">
+                        <BarChart className="w-5 h-5" />
+                      </div>
+                      <div className="text-xs opacity-75 bg-white/10 px-2 py-1 rounded-full">
+                        Avg
+                      </div>
                     </div>
                     <div className="text-2xl font-bold mb-1">
                       {processedStats.avgMessages.toFixed(1)}
                     </div>
-                    <p className="text-xs opacity-90">Per conversation</p>
+                    <p className="text-xs opacity-80">Messages per chat</p>
                   </CardContent>
                 </Card>
               </div>
@@ -334,29 +361,34 @@ export default function Home() {
               {conversations.slice(0, 3).map((conv, index) => (
                 <Card 
                   key={index} 
-                  className="cursor-pointer hover:shadow-md transition-shadow"
+                  className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 shadow-md bg-white dark:bg-slate-800 hover:scale-[1.02]"
                   onClick={() => {
                     setSelectedConversation(conv);
                     setShowConversationModal(true);
                   }}
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-medium text-gray-900 dark:text-white">
-                        {conv.matchName || `Match ${index + 1}`}
-                      </h4>
-                      <Badge variant="secondary" className="text-xs">
-                        {conv.messages?.length || 0} messages
+                  <CardContent className="p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                          <MessageCircle className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-semibold text-slate-900 dark:text-white">
+                          {conv.matchName || `Match ${index + 1}`}
+                        </h4>
+                      </div>
+                      <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-700">
+                        {conv.messages?.length || 0} msgs
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-3">
                       {conv.lastMessage || "No messages yet"}
                     </p>
-                    <div className="flex items-center justify-between mt-2">
-                      <span className="text-xs text-gray-500">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-slate-500 bg-slate-50 dark:bg-slate-700 px-2 py-1 rounded-full">
                         {conv.duration || "0.0h"} duration
                       </span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-slate-500">
                         {conv.lastMessageDate || "No date"}
                       </span>
                     </div>
