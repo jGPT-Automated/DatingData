@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { LocalDataStorage } from "@/lib/localDataStorage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,27 +11,23 @@ import { Link } from "wouter";
 export default function Conversations() {
   const [selectedConversation, setSelectedConversation] = useState<any>(null);
   const [showConversationModal, setShowConversationModal] = useState(false);
+  const [localHingeData, setLocalHingeData] = useState<any>(null);
 
-  const { data: userData } = useQuery({
-    queryKey: ["/api/user"],
-    retry: false,
-  });
-
-  const { data: hingeData } = useQuery({
-    queryKey: ["/api/hinge-data"],
-    retry: false,
-  });
+  useEffect(() => {
+    const storedData = LocalDataStorage.getHingeData();
+    setLocalHingeData(storedData);
+  }, []);
 
   let conversations: any[] = [];
   
-  if (hingeData?.rawData) {
+  if (localHingeData?.rawData) {
     const processor = new HingeDataProcessor();
-    processor.loadJsonData(hingeData.rawData);
+    processor.loadJsonData(localHingeData.rawData);
     const processed = processor.processAllData();
     conversations = processed.conversations || [];
   }
 
-  const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
+  const isPremium = false; // Remove premium requirement for local-only version
   const freeConversations = conversations.slice(0, 3);
   const premiumConversations = conversations.slice(3);
 

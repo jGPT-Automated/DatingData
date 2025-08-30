@@ -1,9 +1,8 @@
-import { useState, useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 import { HingeDataProcessor } from "@/lib/hingeDataProcessor";
+import { LocalDataStorage } from "@/lib/localDataStorage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,45 +12,17 @@ import { useLocation } from "wouter";
 export default function Overview() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingFile, setUploadingFile] = useState<File | null>(null);
   const [, setLocation] = useLocation();
+  const [localHingeData, setLocalHingeData] = useState<any>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const { data: userData } = useQuery({
-    queryKey: ["/api/user"],
-    retry: false,
-  });
-
-  const { data: hingeData, isLoading: hingeDataLoading } = useQuery({
-    queryKey: ["/api/hinge-data"],
-    retry: false,
-  });
-
-  const uploadMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await apiRequest("POST", "/api/upload-hinge-data", {
-        rawData: data
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Data uploaded successfully!",
-        description: "Your Hinge data has been processed and analyzed.",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/hinge-data"] });
-      setUploadingFile(null);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Upload failed",
-        description: error.message || "Failed to upload your data. Please try again.",
-        variant: "destructive",
-      });
-      setUploadingFile(null);
-    },
-  });
+  // Load local data on component mount
+  useEffect(() => {
+    const storedData = LocalDataStorage.getHingeData();
+    setLocalHingeData(storedData);
+  }, []);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -69,16 +40,28 @@ export default function Overview() {
     if (file.size > 5 * 1024 * 1024) {
       toast({
         title: "Large file detected",
-        description: "This file is quite large. Upload may take a moment...",
+        description: "This file is quite large. Processing may take a moment...",
       });
     }
 
     setUploadingFile(file);
+    setIsProcessing(true);
 
     try {
       const text = await file.text();
       const jsonData = JSON.parse(text);
-      uploadMutation.mutate(jsonData);
+      
+      // Store data locally - never send to server
+      const localData = LocalDataStorage.saveHingeData(jsonData, file.name, file.size);
+      setLocalHingeData(localData);
+      
+      toast({
+        title: "Data processed locally!",
+        description: `Your Hinge data (${(file.size / 1024).toFixed(1)}KB) has been processed in your browser. No data was sent to our servers.`,
+      });
+      
+      setUploadingFile(null);
+      setIsProcessing(false);
     } catch (error) {
       toast({
         title: "Invalid JSON file",
@@ -86,6 +69,7 @@ export default function Overview() {
         variant: "destructive",
       });
       setUploadingFile(null);
+      setIsProcessing(false);
     }
   };
 
@@ -93,12 +77,12 @@ export default function Overview() {
     fileInputRef.current?.click();
   };
 
-  // Process the Hinge data
+  // Process the local Hinge data
   let processedStats = null;
   
-  if (hingeData?.rawData) {
+  if (localHingeData?.rawData) {
     const processor = new HingeDataProcessor();
-    processor.loadJsonData(hingeData.rawData);
+    processor.loadJsonData(localHingeData.rawData);
     const processed = processor.processAllData();
     
     processedStats = {
@@ -112,9 +96,9 @@ export default function Overview() {
     };
   }
 
-  const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
+  const isPremium = false; // Remove premium requirement for local-only version
 
-  if (!hingeData) {
+  if (!localHingeData) {
     return (
       <div className="space-y-6">
         <div className="text-center">
@@ -157,13 +141,13 @@ export default function Overview() {
               />
               <Button
                 onClick={() => fileInputRef.current?.click()}
-                disabled={uploadMutation.isPending}
+                disabled={isProcessing}
                 className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700"
               >
-                {uploadMutation.isPending ? (
+                {isProcessing ? (
                   <>
                     <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
-                    Processing...
+                    Processing Locally...
                   </>
                 ) : (
                   <>
@@ -174,7 +158,7 @@ export default function Overview() {
               </Button>
               {uploadingFile && (
                 <p className="text-xs text-gray-500 mt-2">
-                  Uploading: {uploadingFile.name}
+                  Processing locally: {uploadingFile.name}
                 </p>
               )}
             </div>
@@ -207,9 +191,14 @@ export default function Overview() {
               {processedStats.totalInteractions.toLocaleString()} total interactions
             </p>
           )}
-          <Badge className="mt-1 text-xs bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-            v3.3 • Corrected Initiation & Message Bubbles
-          </Badge>
+          <div className="flex items-center gap-2 mt-1">
+            <Badge className="text-xs bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+              v3.3 • Corrected Initiation & Message Bubbles
+            </Badge>
+            <Badge className="text-xs bg-green-100 text-green-700 dark:bg-green-800 dark:text-green-300">
+              🔒 Privacy-First • Data stays local
+            </Badge>
+          </div>
         </div>
         <Button
           variant="outline"

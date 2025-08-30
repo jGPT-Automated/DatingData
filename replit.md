@@ -14,21 +14,23 @@ Preferred communication style: Simple, everyday language.
 - **Framework**: React with TypeScript and Vite for fast development and building
 - **UI Library**: Radix UI components with shadcn/ui for consistent, accessible design system
 - **Styling**: Tailwind CSS with custom theme variables supporting light/dark mode
-- **State Management**: TanStack Query for server state management and API caching
+- **State Management**: Local browser storage with React state management (removed TanStack Query dependency)
 - **Routing**: Wouter for lightweight client-side routing
 - **Mobile-First Design**: Responsive layout optimized for mobile devices with bottom navigation
+- **Privacy-First Data Storage**: All user data processed and stored locally in browser localStorage
 
 ### Backend Architecture
-- **Runtime**: Node.js with Express.js server framework
+- **Runtime**: Node.js with Express.js server framework (minimal server usage)
 - **Language**: TypeScript with ES modules for modern JavaScript features
-- **API Design**: RESTful endpoints with JSON request/response format
+- **API Design**: RESTful endpoints for authentication only (data processing moved client-side)
 - **Authentication**: Replit Auth integration with OpenID Connect (OIDC) for secure user management
-- **Session Management**: Express sessions with PostgreSQL session store for persistence
+- **Session Management**: Express sessions with memory store (temporary setup)
 
-### Data Processing
-- **Hinge Data Parser**: Custom HingeDataProcessor class for analyzing uploaded JSON data
-- **Analytics Engine**: Processes dating metrics including match rates, conversation patterns, and success statistics
-- **Real-time Insights**: Statistical analysis of user dating behavior patterns
+### Data Processing (Privacy-Focused)
+- **Local Data Storage**: Custom LocalDataStorage class for browser-based data persistence
+- **Hinge Data Parser**: Custom HingeDataProcessor class running entirely in browser
+- **Analytics Engine**: Client-side processing of dating metrics with no server data transmission
+- **Privacy Architecture**: Zero server-side data storage - all processing happens locally
 
 ### Payment System
 - **Payment Processor**: Stripe integration for subscription management

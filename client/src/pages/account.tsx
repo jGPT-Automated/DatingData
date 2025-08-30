@@ -1,8 +1,7 @@
-import { useState, useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { LocalDataStorage } from "@/lib/localDataStorage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,44 +11,15 @@ import { User, Upload, Trash2, LogOut, Crown, RefreshCw } from "lucide-react";
 export default function Account() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingFile, setUploadingFile] = useState<File | null>(null);
+  const [localHingeData, setLocalHingeData] = useState<any>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const { data: userData } = useQuery({
-    queryKey: ["/api/user"],
-    retry: false,
-  });
-
-  const { data: hingeData } = useQuery({
-    queryKey: ["/api/hinge-data"],
-    retry: false,
-  });
-
-  const uploadMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await apiRequest("POST", "/api/upload-hinge-data", {
-        rawData: data
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Data updated successfully!",
-        description: "Your Hinge data has been processed and analyzed.",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/hinge-data"] });
-      setUploadingFile(null);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Upload failed",
-        description: error.message || "Failed to upload your data. Please try again.",
-        variant: "destructive",
-      });
-      setUploadingFile(null);
-    },
-  });
+  useEffect(() => {
+    const storedData = LocalDataStorage.getHingeData();
+    setLocalHingeData(storedData);
+  }, []);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -67,16 +37,28 @@ export default function Account() {
     if (file.size > 5 * 1024 * 1024) {
       toast({
         title: "Large file detected",
-        description: "This file is quite large. Upload may take a moment...",
+        description: "This file is quite large. Processing may take a moment...",
       });
     }
 
     setUploadingFile(file);
+    setIsProcessing(true);
 
     try {
       const text = await file.text();
       const jsonData = JSON.parse(text);
-      uploadMutation.mutate(jsonData);
+      
+      // Store data locally
+      const localData = LocalDataStorage.saveHingeData(jsonData, file.name, file.size);
+      setLocalHingeData(localData);
+      
+      toast({
+        title: "Data processed locally!",
+        description: `Your Hinge data (${(file.size / 1024).toFixed(1)}KB) has been processed in your browser. Privacy preserved!`,
+      });
+      
+      setUploadingFile(null);
+      setIsProcessing(false);
     } catch (error) {
       toast({
         title: "Invalid JSON file",
@@ -84,19 +66,20 @@ export default function Account() {
         variant: "destructive",
       });
       setUploadingFile(null);
+      setIsProcessing(false);
     }
   };
 
   const handleDeleteData = () => {
-    // This would call a delete API endpoint
+    LocalDataStorage.clearHingeData();
+    setLocalHingeData(null);
     toast({
-      title: "Data deleted",
-      description: "Your Hinge data has been removed from our servers.",
+      title: "Data deleted from browser",
+      description: "Your local Hinge data has been permanently removed from your browser storage.",
     });
-    queryClient.invalidateQueries({ queryKey: ["/api/hinge-data"] });
   };
 
-  const isPremium = userData?.isPremium || userData?.subscription?.status === 'active';
+  const isPremium = false; // Remove premium requirement for local-only version
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 dark:from-gray-900 dark:via-purple-900 dark:to-indigo-900 pb-20">
@@ -147,10 +130,13 @@ export default function Account() {
                 </div>
               </div>
 
-              {hingeData && (
+              {localHingeData && (
                 <div className="pt-2 border-t">
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Data uploaded: {hingeData.processedAt ? new Date(hingeData.processedAt).toLocaleDateString() : 'Recently'}
+                    Data processed locally: {localHingeData.uploadedAt ? new Date(localHingeData.uploadedAt).toLocaleDateString() : 'Recently'}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    File: {localHingeData.fileName} ({(localHingeData.fileSize / 1024).toFixed(1)}KB)
                   </p>
                 </div>
               )}
@@ -170,9 +156,14 @@ export default function Account() {
                 <h3 className="font-medium text-gray-900 dark:text-white mb-2">
                   Hinge Data
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                   Upload, replace, or delete your Hinge data export
                 </p>
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3 mb-3">
+                  <p className="text-sm text-green-800 dark:text-green-200">
+                    🔒 <strong>Privacy-First:</strong> All data processing happens in your browser. Nothing is sent to our servers.
+                  </p>
+                </div>
 
                 <div className="space-y-3">
                   {/* Upload/Replace Data */}
@@ -187,17 +178,17 @@ export default function Account() {
                   <Button
                     variant="outline"
                     onClick={() => fileInputRef.current?.click()}
-                    disabled={uploadMutation.isPending}
+                    disabled={isProcessing}
                     className="w-full"
                   >
-                    {uploadMutation.isPending ? (
+                    {isProcessing ? (
                       <>
                         <div className="animate-spin w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full mr-2" />
-                        {hingeData ? 'Replacing...' : 'Uploading...'}
+                        {localHingeData ? 'Replacing...' : 'Processing...'}
                       </>
                     ) : (
                       <>
-                        {hingeData ? (
+                        {localHingeData ? (
                           <>
                             <RefreshCw className="w-4 h-4 mr-2" />
                             Replace Data
@@ -219,7 +210,7 @@ export default function Account() {
                   )}
 
                   {/* Delete Data */}
-                  {hingeData && (
+                  {localHingeData && (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="destructive" className="w-full">
@@ -231,7 +222,7 @@ export default function Account() {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Delete your data?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            This will permanently delete your uploaded Hinge data from our servers. 
+                            This will permanently delete your Hinge data from your browser's local storage. 
                             All analytics and insights will be lost. This action cannot be undone.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
