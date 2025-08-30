@@ -45,4 +45,4 @@ task = "shell.exec"
 args = "cd hinge_insights_mobile && flutter run -d web-server --web-hostname=0.0.0.0 --web-port=5000"
 
 [agent]
-integrations = ["javascript_gemini==1.0.0", "javascript_database==1.0.0", "javascript_log_in_with_replit==1.0.0"]
+integrations = ["javascript_database==1.0.0", "javascript_log_in_with_replit==1.0.0", "javascript_gemini==1.0.0"]
