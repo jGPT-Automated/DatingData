@@ -4,7 +4,7 @@ import Stripe from "stripe";
 import { storage } from "./storage";
 import { insertHingeDataSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { analyzeUserData } from "./gemini";
+import { chatWithAI, generateInsight } from "./openai";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -149,37 +149,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Chat endpoint
-  app.post('/api/ai-chat', isAuthenticated, async (req: any, res) => {
-    try {
-      const { message } = req.body;
-      const userId = req.user.claims.sub;
-      
-      if (!message) {
-        return res.status(400).json({ message: "Message is required" });
-      }
+  app.post('/api/ai-chat', isAuthenticated, chatWithAI);
 
-      // Get user's processed data for context
-      const hingeData = await storage.getHingeData(userId);
-      if (!hingeData) {
-        return res.status(404).json({ message: "Please upload your Hinge data first" });
-      }
-
-      // This would normally process the data, but for now we'll pass basic stats
-      const userData = {
-        totalMatches: 100, // These would come from processed data
-        totalConversations: 50,
-        successRate: 75,
-        avgMessages: 8.5,
-        youLikedFirst: 30,
-        theyLikedFirst: 20
-      };
-
-      const aiResponse = await analyzeUserData(userData, message);
-      res.json({ response: aiResponse });
-    } catch (error: any) {
-      res.status(500).json({ message: "AI analysis failed: " + error.message });
-    }
-  });
+  // AI Insights generation endpoint  
+  app.post('/api/ai-insights', isAuthenticated, generateInsight);
 
   // Stripe webhook handler
   app.post('/api/webhooks/stripe', async (req, res) => {

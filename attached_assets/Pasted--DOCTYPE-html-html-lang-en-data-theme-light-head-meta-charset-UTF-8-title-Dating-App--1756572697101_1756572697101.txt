@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<title>Dating App Theme Preview with Extended Palette</title>
+<style>
+/* Base Theme from OKLCH snippet merged with salmon accents */
+:root[data-theme="light"] {
+  --background: oklch(0.9940 0 0);
+  --foreground: oklch(0 0 0);
+  --card: oklch(0.9940 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(0.9911 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --primary: #FF7D9E; /* salmon */
+  --primary-foreground: #fff;
+  --secondary: oklch(0.9540 0.0063 255.4755);
+  --secondary-foreground: oklch(0.1344 0 0);
+  --muted: oklch(0.9702 0 0);
+  --muted-foreground: oklch(0.4386 0 0);
+  --accent: oklch(0.9393 0.0288 266.3680);
+  --accent-foreground: oklch(0.5445 0.1903 259.4848);
+  --destructive: oklch(0.6290 0.1902 23.0704);
+  --destructive-foreground: #fff;
+  --border: oklch(0.9300 0.0094 286.2156);
+  --input: oklch(0.9401 0 0);
+  --ring: oklch(0 0 0);
+  --chart-1: oklch(0.7459 0.1483 156.4499);
+  --chart-2: oklch(0.5393 0.2713 286.7462);
+  --chart-3: oklch(0.7336 0.1758 50.5517);
+  --chart-4: oklch(0.5828 0.1809 259.7276);
+  --chart-5: oklch(0.5590 0 0);
+  --radius: 1.4rem;
+  --shadow-sm: 0px 2px 3px hsl(0 0% 0% / 0.1);
+  --shadow-md: 0px 4px 8px hsl(0 0% 0% / 0.12);
+}
+
+:root[data-theme="dark"] {
+  --background: oklch(0.2223 0.0060 271.1393);
+  --foreground: oklch(0.9551 0 0);
+  --card: oklch(0.2568 0.0076 274.6528);
+  --card-foreground: oklch(0.9551 0 0);
+  --popover: oklch(0.2568 0.0076 274.6528);
+  --popover-foreground: oklch(0.9551 0 0);
+  --primary: #FF89A7;
+  --primary-foreground: #fff;
+  --secondary: oklch(0.2940 0.0130 272.9312);
+  --secondary-foreground: oklch(0.9551 0 0);
+  --accent: oklch(0.2795 0.0368 260.0310);
+  --accent-foreground: oklch(0.7857 0.1153 246.6596);
+  --destructive: oklch(0.7106 0.1661 22.2162);
+  --destructive-foreground: #fff;
+  --border: oklch(0.3289 0.0092 268.3843);
+  --input: oklch(0.3289 0.0092 268.3843);
+  --ring: oklch(0.6132 0.2294 291.7437);
+  --chart-1: oklch(0.8003 0.1821 151.7110);
+  --chart-2: oklch(0.6132 0.2294 291.7437);
+  --chart-3: oklch(0.8077 0.1035 19.5706);
+  --chart-4: oklch(0.6691 0.1569 260.1063);
+  --chart-5: oklch(0.7058 0 0);
+  --radius: 1.4rem;
+  --shadow-sm: 0px 2px 3px hsl(0 0% 0% / 0.25);
+  --shadow-md: 0px 4px 8px hsl(0 0% 0% / 0.35);
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header {
+  padding: 1.25rem 2rem;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+button {
+  background: var(--primary);
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+}
+button:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.notes {
+  flex: 1;
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px,1fr));
+  gap: 1.5rem;
+}
+
+.note {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: all .3s ease;
+}
+.note:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Message Bubbles */
+.bubble {
+  max-width: 70%;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  border-radius: 1.2rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow-sm);
+}
+.bubble.me {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-bottom-right-radius: 0.4rem;
+  margin-left: auto;
+}
+.bubble.them {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border-bottom-left-radius: 0.4rem;
+  margin-right: auto;
+}
+
+/* Chart Preview */
+.chart {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+  text-align: center;
+}
+.chart-bar {
+  height: 14px;
+  border-radius: 7px;
+  margin: 0.5rem 0;
+}
+.chart-bar.one { background: var(--chart-1); }
+.chart-bar.two { background: var(--chart-2); }
+.chart-bar.three { background: var(--chart-3); }
+.chart-bar.four { background: var(--chart-4); }
+.chart-bar.five { background: var(--chart-5); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Dating Journey</h1>
+    <button onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+
+  <div class="notes">
+    <div class="note">
+      <h2>Total Matches</h2>
+      <p>1,068</p>
+    </div>
+    <div class="note">
+      <h2>Conversations</h2>
+      <p>408</p>
+    </div>
+    <div class="note">
+      <h2>Success Rate</h2>
+      <p>91.2%</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="bubble them">Hey! How was your weekend?</div>
+    <div class="bubble me">Pretty good 🌸 Went hiking. You?</div>
+    <div class="bubble them">Nice, I relaxed and caught up on Netflix 🎬</div>
+  </div>
+
+  <div class="notes">
+    <div class="chart">
+      <h3>Likes Breakdown</h3>
+      <div class="chart-bar one" style="width:40%"></div>
+      <div class="chart-bar two" style="width:20%"></div>
+      <div class="chart-bar three" style="width:15%"></div>
+      <div class="chart-bar four" style="width:15%"></div>
+      <div class="chart-bar five" style="width:10%"></div>
+    </div>
+  </div>
+
+<script>
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.getAttribute("data-theme");
+  root.setAttribute("data-theme", current === "light" ? "dark" : "light");
+}
+</script>
+</body>
+</html>
