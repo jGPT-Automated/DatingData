@@ -36,9 +36,9 @@ function AuthenticatedApp() {
         </Switch>
 
         {/* Bottom Navigation */}
-        <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 shadow-lg">
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-lg">
           <div className="max-w-lg mx-auto px-6">
-            <div className="flex justify-around py-2">
+            <div className="flex justify-around py-3">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location === item.path;
@@ -51,8 +51,8 @@ function AuthenticatedApp() {
                     onClick={() => setLocation(item.path)}
                     className={`flex flex-col items-center gap-1 py-2 px-3 transition-all duration-200 ${
                       isActive 
-                        ? 'text-blue-400' 
-                        : 'text-slate-500 hover:text-slate-300'
+                        ? 'text-slate-900' 
+                        : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
                     <Icon className="w-5 h-5" />

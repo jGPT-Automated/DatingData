@@ -94,27 +94,29 @@ export default function Insights() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-950">
+    <div className="h-screen flex flex-col bg-white">
       {/* Header */}
-      <div className="flex-shrink-0 px-4 py-4 border-b border-slate-800">
-        <h1 className="text-xl font-semibold text-white flex items-center gap-2">
-          <Bot className="w-5 h-5" />
+      <div className="flex-shrink-0 px-4 py-4 border-b border-slate-200 bg-white">
+        <h1 className="text-lg font-semibold text-slate-900 flex items-center gap-3">
+          <div className="p-2 bg-slate-50 rounded-lg">
+            <Bot className="w-5 h-5 text-slate-700" />
+          </div>
           Dating Coach AI
         </h1>
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         {messages.map((message) => (
           <div
             key={message.id}
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-xs px-4 py-2 rounded-lg text-sm leading-relaxed ${
+              className={`max-w-xs px-4 py-3 rounded-xl text-sm leading-relaxed font-medium ${
                 message.role === 'user'
-                  ? 'bg-rose-400 text-slate-900'
-                  : 'bg-slate-800 text-slate-200'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-800'
               }`}
             >
               {message.content}
@@ -123,9 +125,9 @@ export default function Insights() {
         ))}
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-slate-800 px-4 py-2 rounded-lg flex items-center gap-2">
-              <Bot className="w-4 h-4 text-slate-400" />
-              <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+            <div className="bg-slate-100 px-4 py-3 rounded-xl flex items-center gap-2">
+              <Bot className="w-4 h-4 text-slate-700" />
+              <Loader2 className="w-4 h-4 animate-spin text-slate-700" />
             </div>
           </div>
         )}
@@ -133,7 +135,7 @@ export default function Insights() {
       </div>
 
       {/* Input Container */}
-      <div className="flex-shrink-0 px-4 py-3 border-t border-slate-800 bg-slate-900">
+      <div className="flex-shrink-0 px-4 py-4 border-t border-slate-200 bg-white">
         <div className="flex gap-2">
           <Input
             placeholder="Ask about your dating patterns..."
@@ -141,13 +143,13 @@ export default function Insights() {
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyPress={handleKeyPress}
             disabled={isLoading}
-            className="flex-1 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+            className="flex-1 bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-500 font-medium"
           />
           <Button 
             onClick={handleSendMessage} 
             disabled={isLoading || !newMessage.trim()}
             size="icon"
-            className="shrink-0 bg-rose-400 hover:bg-rose-500 text-slate-900"
+            className="shrink-0 bg-slate-900 hover:bg-slate-800 text-white"
           >
             <Send className="w-4 h-4" />
           </Button>
