@@ -24,6 +24,49 @@ function AuthenticatedApp() {
     { path: "/account", label: "Account", icon: User },
   ];
 
+  // Check if on insights page for full-screen layout
+  const isInsightsPage = location === '/insights';
+
+  if (isInsightsPage) {
+    return (
+      <div className="h-screen flex flex-col">
+        <Switch>
+          <Route path="/insights" component={Insights} />
+          <Route component={NotFound} />
+        </Switch>
+
+        {/* Bottom Navigation */}
+        <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 shadow-lg">
+          <div className="max-w-lg mx-auto px-6">
+            <div className="flex justify-around py-2">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location === item.path;
+                
+                return (
+                  <Button
+                    key={item.path}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setLocation(item.path)}
+                    className={`flex flex-col items-center gap-1 py-2 px-3 transition-all duration-200 ${
+                      isActive 
+                        ? 'text-blue-400' 
+                        : 'text-slate-500 hover:text-slate-300'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="text-xs font-medium">{item.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
       {/* Main Content */}
