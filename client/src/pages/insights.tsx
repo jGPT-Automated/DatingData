@@ -42,16 +42,30 @@ export default function Insights() {
   useEffect(() => {
     const loadData = async () => {
       const data = LocalDataStorage.getHingeData();
-      setLocalHingeData(data);
-      
-      if (data) {
+      if (data && data.rawData) {
+        // Extract analytics from raw data
+        const rawData = typeof data.rawData === 'string' ? JSON.parse(data.rawData) : data.rawData;
+        const analytics = rawData.analytics || {
+          totalMatches: 0,
+          totalConversations: 0,
+          successRate: 0,
+          likesToMatches: 0,
+          avgMessagesPerConversation: 0,
+          youLikedFirst: 0,
+          theyLikedFirst: 0
+        };
+        
+        const processedData = { ...data, analytics };
+        setLocalHingeData(processedData);
+        
         setMessages([{
           id: '1',
-          content: `Hi! I've analyzed your ${data.analytics.totalMatches} matches and ${data.analytics.totalConversations} conversations. I'm here to help you understand your dating patterns and improve your success rate. What would you like to know?`,
+          content: `Hi! I've analyzed your ${analytics.totalMatches} matches and ${analytics.totalConversations} conversations. I'm here to help you understand your dating patterns and improve your success rate. What would you like to know?`,
           role: 'assistant',
           timestamp: new Date()
         }]);
       } else {
+        setLocalHingeData(null);
         setMessages([{
           id: '1',
           content: "Hi! I'm your AI dating coach. Upload your Hinge data first, then I can provide personalized insights about your dating patterns and give you actionable advice to improve your success rate.",
