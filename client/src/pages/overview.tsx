@@ -100,35 +100,39 @@ export default function Overview() {
 
   if (!localHingeData) {
     return (
-      <div className="space-y-6">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">
+      <div className="space-y-8">
+        <div className="text-center pt-4">
+          <h2 className="text-3xl font-bold text-slate-900 mb-3">
             Hinge Dating Analytics
           </h2>
-          <p className="text-slate-600 text-sm">
+          <p className="text-slate-600 text-base leading-relaxed mb-4">
             Upload your Hinge data to get started
           </p>
-          <Badge className="mt-2 text-xs bg-stone-200 text-slate-700">
+          <Badge className="text-xs bg-stone-200 text-slate-700">
             v3.3 • Corrected Initiation & Message Bubbles
           </Badge>
         </div>
 
-        <Card className="border-2 border-dashed border-slate-300 bg-white">
-          <CardContent className="p-6">
-            <div className="text-center">
-              <div className="flex items-center justify-center space-x-2 mb-4">
-                <Upload className="w-5 h-5 text-slate-600" />
-                <h3 className="text-lg font-semibold text-slate-900">Upload Your Hinge Data</h3>
+        <Card className="border-2 border-dashed border-rose-200 bg-white">
+          <CardContent className="p-8">
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center space-x-3 mb-4">
+                <div className="p-2 bg-rose-50 rounded-lg">
+                  <Upload className="w-6 h-6 text-rose-500" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900">Upload Your Hinge Data</h3>
               </div>
-              <p className="text-sm text-slate-600 mb-6">
+              <p className="text-slate-600 text-base leading-relaxed">
                 Upload your matches.json file from your Hinge data export to analyze your dating journey
               </p>
             </div>
 
-            <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center bg-stone-50">
-              <FileText className="w-12 h-12 text-slate-400 mx-auto mb-4" />
-              <h4 className="font-semibold text-slate-900 mb-2">Choose your matches.json file</h4>
-              <p className="text-sm text-slate-500 mb-4">
+            <div className="border-2 border-dashed border-rose-200 rounded-xl p-12 text-center bg-gradient-to-br from-rose-50 to-orange-50 mb-8">
+              <div className="flex items-center justify-center mb-6">
+                <FileText className="w-14 h-14 text-rose-300" />
+              </div>
+              <h4 className="font-bold text-slate-900 mb-2 text-lg">Choose your matches.json file</h4>
+              <p className="text-slate-600 text-sm mb-8">
                 Supports large JSON files with automatic processing
               </p>
               
@@ -142,34 +146,46 @@ export default function Overview() {
               <Button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isProcessing}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white"
+                className="w-full bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-medium py-6 text-base"
               >
                 {isProcessing ? (
                   <>
-                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-3" />
                     Processing Locally...
                   </>
                 ) : (
                   <>
-                    <Upload className="w-4 h-4 mr-2" />
+                    <Upload className="w-5 h-5 mr-2" />
                     Choose JSON File
                   </>
                 )}
               </Button>
               {uploadingFile && (
-                <p className="text-xs text-slate-500 mt-2">
+                <p className="text-xs text-slate-500 mt-4">
                   Processing locally: {uploadingFile.name}
                 </p>
               )}
             </div>
 
-            <div className="mt-6">
-              <h5 className="font-semibold text-slate-900 text-sm mb-3">How to get your data:</h5>
-              <ol className="text-xs text-slate-600 space-y-1">
-                <li>1. Go to Hinge Settings → Account → Download My Data</li>
-                <li>2. Wait for the email with your data export</li>
-                <li>3. Extract the ZIP file and find matches.json</li>
-                <li>4. Upload that file here</li>
+            <div className="pt-6 border-t border-slate-200">
+              <h5 className="font-bold text-slate-900 text-sm mb-4">How to get your data:</h5>
+              <ol className="text-sm text-slate-600 space-y-2">
+                <li className="flex space-x-3">
+                  <span className="text-rose-500 font-semibold flex-shrink-0">1.</span>
+                  <span>Go to Hinge Settings → Account → Download My Data</span>
+                </li>
+                <li className="flex space-x-3">
+                  <span className="text-rose-500 font-semibold flex-shrink-0">2.</span>
+                  <span>Wait for the email with your data export</span>
+                </li>
+                <li className="flex space-x-3">
+                  <span className="text-rose-500 font-semibold flex-shrink-0">3.</span>
+                  <span>Extract the ZIP file and find matches.json</span>
+                </li>
+                <li className="flex space-x-3">
+                  <span className="text-rose-500 font-semibold flex-shrink-0">4.</span>
+                  <span>Upload that file here</span>
+                </li>
               </ol>
             </div>
           </CardContent>
@@ -179,19 +195,19 @@ export default function Overview() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 pb-4">
       {/* Header with Update Button */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">
             Your dating journey visualized
           </h2>
           {processedStats && (
-            <p className="text-sm text-slate-600">
+            <p className="text-base text-slate-600 mb-3">
               {processedStats.totalInteractions.toLocaleString()} total interactions
             </p>
           )}
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex items-center gap-2">
             <Badge className="text-xs bg-stone-200 text-slate-700">
               v3.3 • Corrected Initiation & Message Bubbles
             </Badge>
@@ -202,79 +218,86 @@ export default function Overview() {
         </div>
         <Button
           variant="outline"
-          size="sm"
           onClick={handleUpdateData}
-          className="flex items-center space-x-1 border-slate-300 text-slate-900 hover:bg-stone-100"
+          className="flex items-center space-x-2 border-slate-300 text-slate-900 hover:bg-rose-50 border-slate-200 px-4 py-2"
         >
           <Upload className="w-4 h-4" />
-          <span className="text-xs">Upload New</span>
+          <span className="text-sm font-medium">Upload New</span>
         </Button>
       </div>
 
       {/* Main Stats Grid */}
       {processedStats && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-5">
           <Card 
-            className="bg-white border-slate-200 cursor-pointer hover:shadow-md transition-shadow"
+            className="bg-gradient-to-br from-rose-50 to-white border-rose-100 cursor-pointer hover:shadow-lg transition-all hover:border-rose-200"
             onClick={() => setLocation('/matches')}
           >
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <Heart className="w-5 h-5 text-rose-500" />
-                <span className="text-sm font-medium text-slate-900">Total Matches</span>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-3">
+                <div className="p-2 bg-rose-100 rounded-lg">
+                  <Heart className="w-5 h-5 text-rose-500" />
+                </div>
+                <span className="text-sm font-semibold text-slate-900">Total Matches</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900 mb-1">
+              <div className="text-3xl font-bold text-slate-900 mb-2">
                 {processedStats.totalMatches.toLocaleString()}
               </div>
-              <p className="text-xs text-slate-500">Click to explore matches</p>
+              <p className="text-xs text-slate-500 font-medium">Click to explore matches</p>
             </CardContent>
           </Card>
 
           <Card 
-            className="bg-white border-slate-200 cursor-pointer hover:shadow-md transition-shadow"
+            className="bg-gradient-to-br from-blue-50 to-white border-blue-100 cursor-pointer hover:shadow-lg transition-all hover:border-blue-200"
             onClick={() => setLocation('/conversations')}
           >
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <MessageCircle className="w-5 h-5 text-blue-500" />
-                <span className="text-sm font-medium text-slate-900">Conversations</span>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-3">
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <MessageCircle className="w-5 h-5 text-blue-500" />
+                </div>
+                <span className="text-sm font-semibold text-slate-900">Conversations</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900 mb-1">
+              <div className="text-3xl font-bold text-slate-900 mb-2">
                 {processedStats.totalConversations}
               </div>
-              <p className="text-xs text-slate-500">Click for conversation analysis</p>
+              <p className="text-xs text-slate-500 font-medium">Click for analysis</p>
             </CardContent>
           </Card>
 
           <Card 
-            className="bg-white border-slate-200 cursor-pointer hover:shadow-md transition-shadow"
+            className="bg-gradient-to-br from-emerald-50 to-white border-emerald-100 cursor-pointer hover:shadow-lg transition-all hover:border-emerald-200"
             onClick={() => setLocation('/insights')}
           >
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <TrendingUp className="w-5 h-5 text-emerald-500" />
-                <span className="text-sm font-medium text-slate-900">Success Rate</span>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-3">
+                <div className="p-2 bg-emerald-100 rounded-lg">
+                  <TrendingUp className="w-5 h-5 text-emerald-500" />
+                </div>
+                <span className="text-sm font-semibold text-slate-900">Success Rate</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900 mb-1">
+              <div className="text-3xl font-bold text-slate-900 mb-2">
                 {processedStats.successRate.toFixed(1)}%
               </div>
-              <p className="text-xs text-slate-500">Likes to matches</p>
+              <p className="text-xs text-slate-500 font-medium">Likes to matches</p>
             </CardContent>
           </Card>
 
           <Card 
-            className="bg-white border-slate-200 cursor-pointer hover:shadow-md transition-shadow"
+            className="bg-gradient-to-br from-purple-50 to-white border-purple-100 cursor-pointer hover:shadow-lg transition-all hover:border-purple-200"
             onClick={() => setLocation('/insights')}
           >
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-2 mb-2">
-                <BarChart className="w-5 h-5 text-purple-500" />
-                <span className="text-sm font-medium text-slate-900">Avg Messages</span>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-3">
+                <div className="p-2 bg-purple-100 rounded-lg">
+                  <BarChart className="w-5 h-5 text-purple-500" />
+                </div>
+                <span className="text-sm font-semibold text-slate-900">Avg Messages</span>
               </div>
-              <div className="text-2xl font-bold text-slate-900 mb-1">
+              <div className="text-3xl font-bold text-slate-900 mb-2">
                 {processedStats.avgMessages.toFixed(1)}
               </div>
-              <p className="text-xs text-slate-500">Per conversation</p>
+              <p className="text-xs text-slate-500 font-medium">Per conversation</p>
             </CardContent>
           </Card>
         </div>
@@ -283,46 +306,46 @@ export default function Overview() {
       {/* Who Liked First Chart */}
       {processedStats && (
         <Card className="bg-white border-slate-200">
-          <CardContent className="p-4">
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
+          <CardContent className="p-8">
+            <h3 className="text-xl font-bold text-slate-900 mb-2">
               Who Liked First
             </h3>
-            <p className="text-sm text-slate-600 mb-4">
+            <p className="text-slate-600 text-base mb-8">
               Analysis of initial like patterns
             </p>
             
-            <div className="space-y-4">
+            <div className="space-y-8">
               {/* Simple pie chart representation */}
               <div className="flex items-center justify-center">
-                <div className="relative w-32 h-32">
+                <div className="relative w-40 h-40">
                   <div className="absolute inset-0 rounded-full" style={{
                     background: `conic-gradient(#3b82f6 0deg ${(processedStats.youLikedFirst / (processedStats.youLikedFirst + processedStats.theyLikedFirst)) * 360}deg, #ef4444 ${(processedStats.youLikedFirst / (processedStats.youLikedFirst + processedStats.theyLikedFirst)) * 360}deg 360deg)`
                   }}></div>
-                  <div className="absolute inset-2 bg-stone-50 rounded-full flex items-center justify-center">
+                  <div className="absolute inset-3 bg-stone-50 rounded-full flex items-center justify-center">
                     <div className="text-center">
-                      <div className="text-lg font-bold text-slate-900">
+                      <div className="text-2xl font-bold text-slate-900">
                         {Math.round((processedStats.youLikedFirst / (processedStats.youLikedFirst + processedStats.theyLikedFirst)) * 100)}%
                       </div>
-                      <div className="text-xs text-slate-600">You</div>
+                      <div className="text-sm text-slate-600 font-medium">You</div>
                     </div>
                   </div>
                 </div>
               </div>
               
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <div>
-                  <div className="text-lg font-bold text-blue-600">
+              <div className="grid grid-cols-2 gap-6 text-center pt-4">
+                <div className="p-4 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600 mb-1">
                     {processedStats.youLikedFirst}
                   </div>
-                  <div className="text-xs text-slate-600">
+                  <div className="text-sm text-slate-600 font-medium">
                     You Liked → You Messaged
                   </div>
                 </div>
-                <div>
-                  <div className="text-lg font-bold text-red-500">
+                <div className="p-4 bg-red-50 rounded-lg">
+                  <div className="text-2xl font-bold text-red-500 mb-1">
                     {processedStats.theyLikedFirst}
                   </div>
-                  <div className="text-xs text-slate-600">
+                  <div className="text-sm text-slate-600 font-medium">
                     They Liked → They Messaged
                   </div>
                 </div>
