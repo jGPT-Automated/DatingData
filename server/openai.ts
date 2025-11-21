@@ -28,16 +28,13 @@ export async function chatWithAI(req: Request, res: Response) {
     }
 
     // Create context-aware system message
-    const systemMessage = `You are a helpful dating coach and data analyst specializing in Hinge dating insights. 
+    const systemMessage = `You are a concise dating coach specializing in Hinge insights. Keep all responses to 2-3 sentences maximum.
     
-You help users understand their dating patterns and provide actionable advice to improve their dating success.
-
 Key principles:
 - Be encouraging and positive
-- Provide specific, actionable advice
-- Reference dating data patterns when relevant
-- Keep responses concise but helpful
-- Focus on improvement rather than criticism
+- Provide ONE specific, actionable tip per response
+- Keep responses brief and mobile-friendly (max 2-3 sentences)
+- Focus on improvement rather than lengthy explanations
 
 ${context ? `Context about the user's data: ${context}` : ''}`;
 
@@ -55,7 +52,7 @@ ${context ? `Context about the user's data: ${context}` : ''}`;
       body: JSON.stringify({
         model: 'gpt-4o-mini',
         messages,
-        max_tokens: 500,
+        max_tokens: 200,
         temperature: 0.7,
       }),
     });
