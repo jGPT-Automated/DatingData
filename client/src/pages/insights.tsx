@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Brain, Send, User, Bot, Loader2, MessageCircle, Heart, TrendingUp, Users, Lightbulb, Star } from "lucide-react";
+import { Brain, Send, User, Bot, Loader2, MessageCircle, Heart, TrendingUp, Users, Lightbulb, Star, BarChart3, PieChart as PieChartIcon } from "lucide-react";
 import { LocalDataStorage } from "@/lib/localDataStorage";
 import { Progress } from "@/components/ui/progress";
 import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
@@ -22,17 +22,26 @@ interface LikeData {
   color: string;
 }
 
+interface HingeAnalytics {
+  totalMatches: number;
+  totalConversations: number;
+  successRate: number;
+  likesToMatches: number;
+  avgMessagesPerConversation: number;
+  youLikedFirst?: number;
+  theyLikedFirst?: number;
+}
+
 export default function Insights() {
   const [localHingeData, setLocalHingeData] = useState<any>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const storage = new LocalDataStorage();
 
   useEffect(() => {
     const loadData = async () => {
-      const data = await storage.getHingeData();
+      const data = LocalDataStorage.getHingeData();
       setLocalHingeData(data);
       
       if (data) {
