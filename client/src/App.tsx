@@ -98,7 +98,7 @@ function AuthenticatedApp() {
                   className={`flex flex-col items-center gap-1 py-2 px-3 transition-all duration-200 ${
                     isActive 
                       ? 'text-blue-400' 
-                      : 'text-slate-500 hover:text-slate-300'
+                      : 'text-slate-500 hover:text-slate-300 hover:drop-shadow-[0_0_8px_rgba(59,130,246,0.4)]'
                   }`}
                 >
                   <Icon className="w-5 h-5" />

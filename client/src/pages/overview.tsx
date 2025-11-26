@@ -91,8 +91,8 @@ export default function Overview() {
 
   if (!localHingeData) {
     return (
-      <div className="min-h-screen bg-slate-950 pb-20">
-        <div className="max-w-sm mx-auto px-4 py-6">
+      <div className="h-full bg-slate-950 overflow-hidden flex flex-col">
+        <div className="flex-1 overflow-y-auto max-w-sm mx-auto w-full px-4 py-6">
           <div className="text-center mb-6">
             <h2 className="text-2xl font-semibold text-white mb-2">
               Hinge Dating Analytics
@@ -167,8 +167,8 @@ export default function Overview() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 pb-20">
-      <div className="max-w-sm mx-auto px-4 py-6">
+    <div className="h-full bg-slate-950 overflow-hidden flex flex-col">
+      <div className="flex-1 overflow-y-auto max-w-sm mx-auto w-full px-4 py-6">
         <div className="text-center mb-6">
           <h2 className="text-2xl font-semibold text-white mb-2">
             Your Analytics

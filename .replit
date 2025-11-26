@@ -15,12 +15,12 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 35777
-externalPort = 3001
-
-[[ports]]
 localPort = 38473
 externalPort = 3000
+
+[[ports]]
+localPort = 43265
+externalPort = 3001
 
 [workflows]
 runButton = "Project"

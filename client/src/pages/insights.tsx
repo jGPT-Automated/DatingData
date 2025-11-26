@@ -104,7 +104,7 @@ export default function Insights() {
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 pb-20">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 pb-32">
         {messages.map((message) => (
           <div
             key={message.id}
