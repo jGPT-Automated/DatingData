@@ -97,14 +97,14 @@ export default function Insights() {
     <div className="h-screen flex flex-col bg-slate-950">
       {/* Header */}
       <div className="flex-shrink-0 px-4 py-4 border-b border-slate-800">
-        <h1 className="text-xl font-semibold text-white flex items-center gap-2">
+        <h1 className="text-xl font-semibold text-white flex items-center justify-center gap-2">
           <Bot className="w-5 h-5" />
           Dating Coach AI
         </h1>
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 pb-20">
         {messages.map((message) => (
           <div
             key={message.id}
