@@ -4,8 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { BarChart, MessageCircle, Brain, User } from "lucide-react";
+import { BarChart2, MessageCircle, Sparkles, User } from "lucide-react";
 import Landing from "@/pages/landing";
 import Overview from "@/pages/overview";
 import Conversations from "@/pages/conversations";
@@ -14,63 +13,64 @@ import Account from "@/pages/account";
 import Subscribe from "@/pages/subscribe";
 import NotFound from "@/pages/not-found";
 
-function AuthenticatedApp() {
+const navItems = [
+  { path: "/", label: "Overview", icon: BarChart2 },
+  { path: "/conversations", label: "Convos", icon: MessageCircle },
+  { path: "/insights", label: "Coach", icon: Sparkles },
+  { path: "/account", label: "Account", icon: User },
+];
+
+function BottomNav() {
   const [location, setLocation] = useLocation();
 
-  const navItems = [
-    { path: "/", label: "Overview", icon: BarChart },
-    { path: "/conversations", label: "Conversations", icon: MessageCircle },
-    { path: "/insights", label: "Insights", icon: Brain },
-    { path: "/account", label: "Account", icon: User },
-  ];
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bottom-nav" style={{ background: 'var(--card)', borderTop: '1px solid var(--border)' }}>
+      <div className="max-w-lg mx-auto px-2">
+        <div className="flex justify-around py-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location === item.path;
 
-  // Check if on insights page for full-screen layout
-  const isInsightsPage = location === '/insights';
-
-  if (isInsightsPage) {
-    return (
-      <div className="h-screen flex flex-col">
-        <Switch>
-          <Route path="/insights" component={Insights} />
-          <Route component={NotFound} />
-        </Switch>
-
-        {/* Bottom Navigation */}
-        <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 shadow-lg">
-          <div className="max-w-lg mx-auto px-6">
-            <div className="flex justify-around py-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = location === item.path;
-                
-                return (
-                  <Button
-                    key={item.path}
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setLocation(item.path)}
-                    className={`flex flex-col items-center gap-1 py-2 px-3 transition-all duration-200 ${
-                      isActive 
-                        ? 'text-blue-400' 
-                        : 'text-slate-500 hover:text-slate-300'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span className="text-xs font-medium">{item.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
+            return (
+              <button
+                key={item.path}
+                onClick={() => setLocation(item.path)}
+                className="flex flex-col items-center gap-0.5 px-4 py-2 min-w-[56px] min-h-[44px] rounded-xl transition-colors duration-150"
+                style={{
+                  color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
+                }}
+              >
+                <div className="relative">
+                  <Icon
+                    className="w-5 h-5"
+                    strokeWidth={isActive ? 2.5 : 1.8}
+                  />
+                  {isActive && (
+                    <span
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
+                      style={{ background: 'var(--primary)' }}
+                    />
+                  )}
+                </div>
+                <span
+                  className="text-[10px] leading-tight"
+                  style={{ fontWeight: isActive ? 600 : 400 }}
+                >
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
-    );
-  }
+    </nav>
+  );
+}
 
+function AuthenticatedApp() {
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col">
-      {/* Main Content */}
-      <div className="flex-1 max-w-lg mx-auto w-full px-4 py-6 pb-24">
+    <div className="min-h-screen" style={{ background: 'var(--background)' }}>
+      <div className="max-w-lg mx-auto w-full pb-24">
         <Switch>
           <Route path="/" component={Overview} />
           <Route path="/conversations" component={Conversations} />
@@ -80,35 +80,7 @@ function AuthenticatedApp() {
           <Route component={NotFound} />
         </Switch>
       </div>
-
-      {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800">
-        <div className="max-w-lg mx-auto px-6 w-full">
-          <div className="flex justify-around py-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location === item.path;
-              
-              return (
-                <Button
-                  key={item.path}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setLocation(item.path)}
-                  className={`flex flex-col items-center gap-1 py-2 px-3 transition-all duration-200 ${
-                    isActive 
-                      ? 'text-blue-400' 
-                      : 'text-slate-500 hover:text-slate-300 hover:drop-shadow-[0_0_8px_rgba(59,130,246,0.4)]'
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-xs font-medium">{item.label}</span>
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <BottomNav />
     </div>
   );
 }

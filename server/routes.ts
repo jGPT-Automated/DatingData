@@ -175,6 +175,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Waitlist email signup (public — no auth required)
+  const waitlistEmails = new Set<string>();
+
+  app.post('/api/waitlist', async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email || typeof email !== 'string') {
+        return res.status(400).json({ message: "A valid email address is required." });
+      }
+
+      const normalized = email.trim().toLowerCase();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailRegex.test(normalized)) {
+        return res.status(400).json({ message: "Please enter a valid email address." });
+      }
+
+      if (waitlistEmails.has(normalized)) {
+        return res.json({ success: true, message: "You're already on the list!" });
+      }
+
+      waitlistEmails.add(normalized);
+      console.log(`[waitlist] New signup: ${normalized} (total: ${waitlistEmails.size})`);
+
+      res.json({ success: true, message: "You're on the list! We'll be in touch soon." });
+    } catch (error: any) {
+      res.status(500).json({ message: "Something went wrong. Please try again." });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
