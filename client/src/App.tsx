@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
-import { BarChart2, MessageCircle, Sparkles, User } from "lucide-react";
+import { BarChart2, MessageCircle, Sparkles, User, Heart } from "lucide-react";
 import Landing from "@/pages/landing";
 import Overview from "@/pages/overview";
 import Conversations from "@/pages/conversations";
@@ -88,15 +88,27 @@ function AuthenticatedApp() {
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  return (
-    <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <Route path="*" component={AuthenticatedApp} />
-      )}
-    </Switch>
-  );
+  if (isLoading) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: "var(--background)" }}
+      >
+        <div
+          className="w-10 h-10 rounded-2xl flex items-center justify-center"
+          style={{ background: "var(--primary)" }}
+        >
+          <Heart className="w-5 h-5 text-white animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Landing />;
+  }
+
+  return <AuthenticatedApp />;
 }
 
 function App() {
