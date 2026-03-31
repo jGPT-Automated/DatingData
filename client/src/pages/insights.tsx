@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Send, Loader2, Sparkles, ArrowUp } from "lucide-react";
+import { LocalDataStorage } from "@/lib/localDataStorage";
+import { HingeDataProcessor } from "@/lib/hingeDataProcessor";
 
 interface ChatMessage {
   id: string;
@@ -17,6 +19,26 @@ const QUICK_PROMPTS = [
   "What patterns do you see?",
 ];
 
+function getUserStats() {
+  const stored = LocalDataStorage.getHingeData();
+  if (!stored?.rawData) return null;
+  try {
+    const processor = new HingeDataProcessor();
+    processor.loadJsonData(stored.rawData);
+    const processed = processor.processAllData();
+    return {
+      totalMatches: processed.totalMatches,
+      totalConversations: processed.totalConversations,
+      successRate: processed.successRate,
+      avgMessages: processed.averageMessagesPerConversation,
+      youLikedFirst: processed.youLikedFirst,
+      theyLikedFirst: processed.theyLikedFirst,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function Insights() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMessage, setNewMessage] = useState("");
@@ -24,6 +46,7 @@ export default function Insights() {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const userStats = getUserStats();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -34,11 +57,14 @@ export default function Insights() {
   }, [messages]);
 
   useEffect(() => {
+    const welcomeText = userStats
+      ? `Hey! I've looked at your data — ${userStats.totalMatches} matches, ${userStats.totalConversations} conversations, and a ${userStats.successRate?.toFixed(1)}% match rate. What do you want to dig into?`
+      : "Hey! I'm your AI dating coach. Upload your Hinge data on the Overview tab and I can give you personalized insights based on your actual patterns. What would you like to explore?";
+
     setMessages([
       {
         id: "welcome",
-        content:
-          "Hey! I'm your AI dating coach. Once you've uploaded your Hinge data, I can give you personalized insights about your patterns, what's working, and where to improve. What would you like to explore?",
+        content: welcomeText,
         role: "assistant",
         timestamp: new Date(),
       },
@@ -66,7 +92,7 @@ export default function Insights() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: messageText,
-          context: "User is asking for personalized dating advice based on their Hinge data.",
+          userStats: userStats || undefined,
         }),
       });
 

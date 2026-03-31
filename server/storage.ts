@@ -99,7 +99,6 @@ export class MemoryStorage implements IStorage {
       userId: data.userId,
       rawData: data.rawData,
       processedAt: new Date(),
-      createdAt: new Date(),
     };
     this.hingeDataStore.set(data.userId, hingeData);
     return hingeData;
@@ -115,9 +114,8 @@ export class MemoryStorage implements IStorage {
       id: Date.now(),
       userId: subscription.userId,
       stripeSubscriptionId: subscription.stripeSubscriptionId,
-      stripePriceId: subscription.stripePriceId,
       status: subscription.status,
-      currentPeriodEnd: subscription.currentPeriodEnd,
+      currentPeriodEnd: subscription.currentPeriodEnd ?? null,
       createdAt: new Date(),
     };
     this.subscriptionsStore.set(subscription.userId, sub);
@@ -227,5 +225,5 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-// Use memory storage temporarily to fix authentication issues
-export const storage = new MemoryStorage();
+// Use real database storage
+export const storage = new DatabaseStorage();

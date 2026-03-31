@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { insertHingeDataSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { chatWithAI, generateInsight } from "./openai";
+import { chatWithGemini } from "./gemini";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -148,8 +149,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Chat endpoint
-  app.post('/api/ai-chat', isAuthenticated, chatWithAI);
+  // AI Chat endpoint — powered by Gemini
+  app.post('/api/ai-chat', isAuthenticated, async (req: any, res) => {
+    try {
+      const { message, userStats } = req.body;
+
+      if (!message) {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+
+      const response = await chatWithGemini(message, userStats || null);
+      res.json({ response });
+    } catch (error: any) {
+      console.error('AI chat error:', error?.message || error);
+      res.status(500).json({ error: error.message || 'AI coach unavailable. Please try again.' });
+    }
+  });
 
   // AI Insights generation endpoint  
   app.post('/api/ai-insights', isAuthenticated, generateInsight);
