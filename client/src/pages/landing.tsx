@@ -99,8 +99,8 @@ export default function Landing() {
     <div
       style={{
         fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-        background: "hsl(20, 10%, 7%)",
-        color: "hsl(36, 15%, 93%)",
+        background: "hsl(225, 15%, 8%)",
+        color: "hsl(220, 15%, 93%)",
         minHeight: "100vh",
       }}
     >
@@ -108,22 +108,27 @@ export default function Landing() {
       <nav
         className="sticky top-0 z-50"
         style={{
-          background: "hsla(20, 10%, 7%, 0.9)",
+          background: "hsla(225, 15%, 8%, 0.9)",
           backdropFilter: "blur(16px)",
           WebkitBackdropFilter: "blur(16px)",
-          borderBottom: "1px solid hsl(20, 7%, 14%)",
+          borderBottom: "1px solid hsl(225, 10%, 14%)",
         }}
       >
         <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
               className="w-8 h-8 rounded-xl flex items-center justify-center"
-              style={{ background: "hsl(12, 50%, 60%)" }}
+              style={{ background: "hsl(12, 52%, 62%)" }}
             >
-              <Heart className="w-4 h-4 text-white" />
+              <svg width="16" height="16" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 14C6 7 22 7 26 14C22 21 6 21 2 14Z" stroke="white" strokeWidth="1.8" fill="none" strokeLinejoin="round"/>
+                <circle cx="14" cy="14" r="4" fill="white"/>
+                <circle cx="14" cy="14" r="1.8" fill="hsl(12, 52%, 62%)"/>
+                <path d="M21.5 7 L22 5.5 L22.5 7 L24 7.5 L22.5 8 L22 9.5 L21.5 8 L20 7.5Z" fill="white" opacity="0.85"/>
+              </svg>
             </div>
-            <span className="text-base font-semibold" style={{ color: "hsl(36, 15%, 93%)" }}>
-              Hinge Insights
+            <span className="text-base font-semibold" style={{ color: "hsl(220, 15%, 93%)" }}>
+              HingeSight
             </span>
           </div>
           <button
@@ -577,19 +582,23 @@ export default function Landing() {
 
       {/* ─── FOOTER ──────────────────────────────────────────── */}
       <footer
-        style={{ borderTop: "1px solid hsl(20, 7%, 14%)" }}
+        style={{ borderTop: "1px solid hsl(225, 10%, 14%)" }}
         className="py-10"
       >
         <div className="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div
               className="w-7 h-7 rounded-lg flex items-center justify-center"
-              style={{ background: "hsl(12, 50%, 60%)" }}
+              style={{ background: "hsl(12, 52%, 62%)" }}
             >
-              <Heart className="w-3.5 h-3.5 text-white" />
+              <svg width="13" height="13" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 14C6 7 22 7 26 14C22 21 6 21 2 14Z" stroke="white" strokeWidth="2" fill="none" strokeLinejoin="round"/>
+                <circle cx="14" cy="14" r="4" fill="white"/>
+                <circle cx="14" cy="14" r="1.8" fill="hsl(12, 52%, 62%)"/>
+              </svg>
             </div>
-            <span className="text-sm font-semibold" style={{ color: "hsl(36, 15%, 70%)" }}>
-              Hinge Insights
+            <span className="text-sm font-semibold" style={{ color: "hsl(220, 15%, 70%)" }}>
+              HingeSight
             </span>
           </div>
           <p className="text-xs" style={{ color: "hsl(30, 5%, 38%)" }}>
@@ -644,9 +653,9 @@ function PhoneMockup() {
             <div>
               <p
                 className="text-[8px] font-bold tracking-widest uppercase"
-                style={{ color: "hsl(12, 50%, 60%)" }}
+                style={{ color: "hsl(12, 52%, 62%)" }}
               >
-                Hinge Insights
+                HingeSight
               </p>
               <p className="text-xs font-bold" style={{ color: "hsl(36, 15%, 93%)" }}>
                 Your overview
@@ -671,15 +680,15 @@ function PhoneMockup() {
               <div
                 key={label}
                 className="rounded-xl p-2.5"
-                style={{ background: "hsl(20, 8%, 14%)", border: "1px solid hsl(20, 7%, 18%)" }}
+                style={{ background: "hsl(225, 12%, 14%)", border: "1px solid hsl(225, 10%, 19%)" }}
               >
                 <p
                   className="text-sm font-bold"
-                  style={{ color: "hsl(36, 15%, 93%)", fontVariantNumeric: "tabular-nums" }}
+                  style={{ color: "hsl(220, 15%, 93%)", fontVariantNumeric: "tabular-nums" }}
                 >
                   {val}
                 </p>
-                <p className="text-[9px]" style={{ color: "hsl(30, 5%, 45%)" }}>
+                <p className="text-[9px]" style={{ color: "hsl(225, 8%, 45%)" }}>
                   {label}
                 </p>
               </div>
@@ -689,17 +698,17 @@ function PhoneMockup() {
           {/* Mini bar */}
           <div
             className="rounded-xl p-3 mb-3"
-            style={{ background: "hsl(20, 8%, 14%)", border: "1px solid hsl(20, 7%, 18%)" }}
+            style={{ background: "hsl(225, 12%, 14%)", border: "1px solid hsl(225, 10%, 19%)" }}
           >
-            <p className="text-[9px] font-semibold mb-2" style={{ color: "hsl(36, 15%, 93%)" }}>
+            <p className="text-[9px] font-semibold mb-2" style={{ color: "hsl(220, 15%, 93%)" }}>
               Who liked first
             </p>
-            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "hsl(20, 7%, 20%)" }}>
-              <div className="h-full rounded-full w-[62%]" style={{ background: "hsl(12, 50%, 60%)" }} />
+            <div className="h-1.5 rounded-full overflow-hidden" style={{ background: "hsl(225, 10%, 20%)" }}>
+              <div className="h-full rounded-full w-[62%]" style={{ background: "hsl(12, 52%, 62%)" }} />
             </div>
             <div className="flex justify-between mt-1.5">
-              <span className="text-[8px]" style={{ color: "hsl(12, 50%, 60%)" }}>You 62%</span>
-              <span className="text-[8px]" style={{ color: "hsl(30, 5%, 45%)" }}>Them 38%</span>
+              <span className="text-[8px]" style={{ color: "hsl(12, 52%, 62%)" }}>You 62%</span>
+              <span className="text-[8px]" style={{ color: "hsl(225, 8%, 45%)" }}>Them 38%</span>
             </div>
           </div>
 
@@ -726,7 +735,7 @@ function PhoneMockup() {
         {/* Bottom nav mini */}
         <div
           className="absolute bottom-0 left-0 right-0 h-12 flex items-center justify-around px-4"
-          style={{ background: "hsl(20, 8%, 10%)", borderTop: "1px solid hsl(20, 7%, 16%)" }}
+          style={{ background: "hsl(225, 14%, 10%)", borderTop: "1px solid hsl(225, 10%, 16%)" }}
         >
           {[BarChart2, MessageCircle, Sparkles].map((Icon, i) => (
             <Icon

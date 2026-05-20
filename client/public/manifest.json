@@ -1,10 +1,10 @@
 {
-  "name": "Hinge Insights",
-  "short_name": "Hinge Insights",
-  "description": "Privacy-first dating analytics. Know your patterns.",
+  "name": "HingeSight",
+  "short_name": "HingeSight",
+  "description": "AI-powered dating analytics. Know your patterns.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#140e0b",
+  "background_color": "#111318",
   "theme_color": "#c97a62",
   "orientation": "portrait",
   "icons": [

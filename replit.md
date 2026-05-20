@@ -1,4 +1,4 @@
-# Hinge Insights
+# HingeSight
 
 ## Overview
 
@@ -8,16 +8,26 @@ A privacy-first dating analytics mobile web app. Users upload their Hinge data e
 
 - Simple, everyday language in responses
 - High bar for design quality and consistency
-- Mobile-first, premium aesthetic (Free People × Apple × Lululemon)
+- Mobile-first, premium aesthetic (polished, App Store-ready)
 - Both men and women should feel at home in the app
 
 ## Brand
 
-**Name**: Hinge Insights  
-**Aesthetic**: Warm charcoal dark mode, terracotta accent (`hsl(12, 50%, 60%)`), Inter font, generous whitespace.  
+**Name**: HingeSight  
+**Aesthetic**: Deep navy-charcoal dark mode (`hsl(225, 15%, 8%)`), terracotta accent (`hsl(12, 52%, 62%)`), Inter font, generous whitespace.  
+**Logo**: Eye shape with sparkle mark — "see your dating patterns"  
 **Voice**: Smart but warm, honest but not harsh, data-driven but human.
 
-See `docs/BRAND.md` for full brand guide.
+### Design Tokens
+
+```css
+--background: hsl(225, 15%, 8%)       /* Deep navy-charcoal */
+--card: hsl(225, 12%, 11%)             /* Card surfaces */
+--primary: hsl(12, 52%, 62%)           /* Terracotta accent */
+--foreground: hsl(220, 15%, 93%)       /* Primary text */
+--muted-foreground: hsl(225, 8%, 54%) /* Secondary text */
+--border: hsl(225, 10%, 19%)           /* Borders */
+```
 
 ## Architecture
 
@@ -28,6 +38,7 @@ See `docs/BRAND.md` for full brand guide.
 - Wouter for routing
 - Local Storage API for all Hinge data (privacy-first)
 - Bottom tab navigation: Overview, Conversations, Coach, Account
+- iOS-optimized: `dvh` units for keyboard handling, `env(safe-area-inset-*)` for notch
 
 ### Backend (minimal)
 - Node.js + Express
@@ -44,6 +55,7 @@ See `docs/BRAND.md` for full brand guide.
 | `client/src/pages/conversations.tsx` | Conversation browser |
 | `client/src/pages/insights.tsx` | AI Dating Coach chat |
 | `client/src/pages/account.tsx` | Profile & data management |
+| `client/src/pages/auth.tsx` | Sign in / sign up screen |
 | `client/src/lib/hingeDataProcessor.ts` | Core analytics engine |
 | `client/src/lib/localDataStorage.ts` | Browser data persistence |
 | `client/src/index.css` | Brand design system tokens |
@@ -52,7 +64,6 @@ See `docs/BRAND.md` for full brand guide.
 | `shared/schema.ts` | Drizzle schema + Zod types |
 | `docs/PRD.md` | Product Requirements |
 | `docs/BRAND.md` | Brand guide |
-| `docs/COMPETITOR_RESEARCH.md` | Market analysis |
 
 ## External Integrations
 
@@ -84,19 +95,9 @@ See `docs/BRAND.md` for full brand guide.
 ## Development Notes
 
 - Run `npm run dev` to start both Express server and Vite dev server (port 5000)
-- The `home.tsx` file is unused (legacy) — active pages are `overview.tsx` through `account.tsx`
 - All Hinge data processing is in `client/src/lib/hingeDataProcessor.ts`
 - Dark mode is the default (`:root` CSS variables set dark theme)
 - 8-point grid spacing system throughout
 - Minimum touch targets: 44×44px on all interactive elements
-
-## Design Tokens Quick Reference
-
-```css
---background: hsl(20, 10%, 7%)         /* Warm dark background */
---card: hsl(20, 8%, 11%)               /* Card surfaces */
---primary: hsl(12, 50%, 60%)           /* Terracotta accent */
---foreground: hsl(36, 15%, 93%)        /* Primary text */
---muted-foreground: hsl(30, 8%, 52%)   /* Secondary text */
---border: hsl(20, 7%, 18%)             /* Borders */
-```
+- Coach page uses `100dvh` for proper iOS keyboard handling
+- Safe area insets applied to bottom nav and input bars for notch/home indicator

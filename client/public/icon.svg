@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="115" fill="#140e0b"/>
-  <g transform="translate(256,240)">
-    <path d="M0 -120 C-60 -120 -105 -75 -105 -15 C-105 60 0 130 0 130 C0 130 105 60 105 -15 C105 -75 60 -120 0 -120Z" fill="#c97a62"/>
-    <path d="M0 -90 C-24 -90 -44 -70 -44 -46 C-44 5 0 55 0 55 C0 55 44 5 44 -46 C44 -70 24 -90 0 -90Z" fill="#140e0b" opacity="0.35"/>
-  </g>
-  <rect x="160" y="330" width="192" height="22" rx="11" fill="#c97a62" opacity="0.55"/>
-  <rect x="188" y="364" width="136" height="16" rx="8" fill="#c97a62" opacity="0.3"/>
+  <rect width="512" height="512" rx="115" fill="#c97a62"/>
+  <!-- Eye shape -->
+  <path d="M80 256 C160 136 352 136 432 256 C352 376 160 376 80 256Z" fill="none" stroke="white" stroke-width="28" stroke-linejoin="round"/>
+  <!-- Iris -->
+  <circle cx="256" cy="256" r="72" fill="white"/>
+  <!-- Pupil -->
+  <circle cx="256" cy="256" r="32" fill="#c97a62"/>
+  <!-- Sparkle top-right -->
+  <path d="M370 130 L380 100 L390 130 L420 140 L390 150 L380 180 L370 150 L340 140Z" fill="white" opacity="0.9"/>
 </svg>

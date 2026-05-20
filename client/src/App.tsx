@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
-import { BarChart2, MessageCircle, Sparkles, User, Heart } from "lucide-react";
+import { BarChart2, MessageCircle, Sparkles, User } from "lucide-react";
 import Landing from "@/pages/landing";
 import Auth from "@/pages/auth";
 import Overview from "@/pages/overview";
@@ -67,8 +67,11 @@ function BottomNav() {
 
 function AuthenticatedApp() {
   return (
-    <div className="min-h-screen" style={{ background: "var(--background)" }}>
-      <div className="max-w-lg mx-auto w-full pb-24">
+    <div
+      className="min-h-screen"
+      style={{ background: "var(--background)", overflowX: "hidden" }}
+    >
+      <div className="max-w-lg mx-auto w-full pb-20">
         <Switch>
           <Route path="/" component={Overview} />
           <Route path="/conversations" component={Conversations} />
@@ -97,7 +100,7 @@ function Router() {
           className="w-10 h-10 rounded-2xl flex items-center justify-center"
           style={{ background: "var(--primary)" }}
         >
-          <Heart className="w-5 h-5 text-white animate-pulse" />
+          <Sparkles className="w-5 h-5 text-white animate-pulse" />
         </div>
       </div>
     );

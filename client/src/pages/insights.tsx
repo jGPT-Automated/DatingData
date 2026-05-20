@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
-import { Send, Loader2, Sparkles, ArrowUp } from "lucide-react";
+import { Loader2, Sparkles, ArrowUp } from "lucide-react";
 import { LocalDataStorage } from "@/lib/localDataStorage";
 import { HingeDataProcessor } from "@/lib/hingeDataProcessor";
 
@@ -46,6 +45,7 @@ export default function Insights() {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const userStats = getUserStats();
 
   const scrollToBottom = () => {
@@ -131,10 +131,15 @@ export default function Insights() {
 
   return (
     <div
+      ref={containerRef}
       className="flex flex-col"
       style={{
-        height: "calc(100vh - 64px)",
+        /* dvh shrinks when iOS keyboard opens — keeps input above keyboard */
+        height: "calc(100dvh - 64px)",
+        maxHeight: "calc(100dvh - 64px)",
         background: "var(--background)",
+        overflow: "hidden",
+        position: "relative",
       }}
     >
       {/* Header */}
@@ -144,7 +149,7 @@ export default function Insights() {
       >
         <div className="flex items-center gap-3">
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
+            className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ background: "var(--primary)" }}
           >
             <Sparkles className="w-4 h-4 text-white" />
@@ -163,8 +168,11 @@ export default function Insights() {
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+      {/* Messages — scrollable middle */}
+      <div
+        className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4"
+        style={{ WebkitOverflowScrolling: "touch" } as React.CSSProperties}
+      >
         {messages.map((message) => (
           <div
             key={message.id}
@@ -173,14 +181,17 @@ export default function Insights() {
             {message.role === "assistant" && (
               <div
                 className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mr-2 mt-1"
-                style={{ background: "hsla(12, 50%, 60%, 0.15)" }}
+                style={{ background: "hsla(12, 52%, 62%, 0.15)" }}
               >
                 <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--primary)" }} />
               </div>
             )}
             <div
-              className="max-w-[78%] px-4 py-3 rounded-2xl text-sm leading-relaxed"
+              className="text-sm leading-relaxed"
               style={{
+                maxWidth: "78%",
+                padding: "10px 14px",
+                borderRadius: "18px",
                 background:
                   message.role === "user"
                     ? "var(--primary)"
@@ -193,8 +204,9 @@ export default function Insights() {
                   message.role === "assistant"
                     ? "1px solid var(--border)"
                     : "none",
-                borderBottomRightRadius: message.role === "user" ? "6px" : undefined,
-                borderBottomLeftRadius: message.role === "assistant" ? "6px" : undefined,
+                borderBottomRightRadius: message.role === "user" ? "6px" : "18px",
+                borderBottomLeftRadius: message.role === "assistant" ? "6px" : "18px",
+                wordBreak: "break-word",
               }}
             >
               {message.content}
@@ -206,7 +218,7 @@ export default function Insights() {
           <div className="flex justify-start animate-fade-in">
             <div
               className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mr-2 mt-1"
-              style={{ background: "hsla(12, 50%, 60%, 0.15)" }}
+              style={{ background: "hsla(12, 52%, 62%, 0.15)" }}
             >
               <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--primary)" }} />
             </div>
@@ -216,7 +228,7 @@ export default function Insights() {
             >
               <Loader2 className="w-4 h-4 animate-spin" style={{ color: "var(--muted-foreground)" }} />
               <span className="text-sm" style={{ color: "var(--muted-foreground)" }}>
-                Thinking...
+                Thinking…
               </span>
             </div>
           </div>
@@ -227,7 +239,7 @@ export default function Insights() {
 
       {/* Quick prompts — show only at start */}
       {hasOnlyWelcome && !isLoading && (
-        <div className="flex-shrink-0 px-5 pb-3">
+        <div className="flex-shrink-0 px-4 pb-2">
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {QUICK_PROMPTS.map((prompt) => (
               <button
@@ -247,27 +259,34 @@ export default function Insights() {
         </div>
       )}
 
-      {/* Input */}
+      {/* Input bar — sticks above keyboard because of dvh container */}
       <div
-        className="flex-shrink-0 px-5 py-3"
-        style={{ borderTop: "1px solid var(--border)", background: "var(--card)" }}
+        className="flex-shrink-0 px-4 py-3"
+        style={{
+          borderTop: "1px solid var(--border)",
+          background: "var(--card)",
+          paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
+        }}
       >
         <div
-          className="flex items-center gap-2 px-4 py-2 rounded-2xl"
-          style={{ background: "var(--muted)", border: "1px solid var(--border)" }}
+          className="flex items-center gap-2 px-4 rounded-2xl"
+          style={{
+            background: "var(--muted)",
+            border: "1px solid var(--border)",
+            minHeight: "44px",
+          }}
         >
           <input
             ref={inputRef}
             type="text"
-            placeholder="Ask about your dating patterns..."
+            inputMode="text"
+            placeholder="Ask about your dating patterns…"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyPress={handleKeyPress}
             disabled={isLoading}
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-sm"
-            style={{
-              color: "var(--foreground)",
-            }}
+            className="flex-1 bg-transparent text-sm outline-none placeholder:text-sm py-3"
+            style={{ color: "var(--foreground)" }}
           />
           <button
             onClick={() => handleSendMessage()}

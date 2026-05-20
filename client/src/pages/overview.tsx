@@ -85,7 +85,7 @@ export default function Overview() {
         {/* Header */}
         <div className="mb-8">
           <p className="text-xs font-semibold tracking-widest uppercase mb-2" style={{ color: 'var(--primary)' }}>
-            Hinge Insights
+            HingeSight
           </p>
           <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--foreground)' }}>
             Know your<br />dating patterns.
@@ -208,7 +208,7 @@ export default function Overview() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <p className="text-xs font-semibold tracking-widest uppercase mb-1" style={{ color: 'var(--primary)' }}>
-            Hinge Insights
+            HingeSight
           </p>
           <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--foreground)' }}>
             Your overview
