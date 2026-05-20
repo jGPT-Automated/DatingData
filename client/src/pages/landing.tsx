@@ -127,7 +127,7 @@ export default function Landing() {
             </span>
           </div>
           <button
-            onClick={() => (window.location.href = "/api/login")}
+            onClick={() => (window.location.href = "/auth")}
             className="text-sm font-medium px-4 py-2 rounded-xl transition-colors duration-150"
             style={{
               background: "hsl(12, 50%, 60%)",
@@ -174,7 +174,7 @@ export default function Landing() {
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
             <button
-              onClick={() => (window.location.href = "/api/login")}
+              onClick={() => (window.location.href = "/auth")}
               className="flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold transition-all duration-150 w-full sm:w-auto justify-center"
               style={{
                 background: "hsl(12, 50%, 60%)",
@@ -378,7 +378,7 @@ export default function Landing() {
               ))}
             </ul>
             <button
-              onClick={() => (window.location.href = "/api/login")}
+              onClick={() => (window.location.href = "/auth")}
               className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-150"
               style={{
                 background: "hsl(20, 7%, 17%)",
@@ -433,7 +433,7 @@ export default function Landing() {
               ))}
             </ul>
             <button
-              onClick={() => (window.location.href = "/api/login")}
+              onClick={() => (window.location.href = "/auth")}
               className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-150"
               style={{
                 background: "hsl(12, 50%, 60%)",
@@ -596,7 +596,7 @@ export default function Landing() {
             Not affiliated with Hinge Inc. Your data stays on your device.
           </p>
           <button
-            onClick={() => (window.location.href = "/api/login")}
+            onClick={() => (window.location.href = "/auth")}
             className="text-xs font-medium px-4 py-2 rounded-lg transition-colors duration-150"
             style={{
               background: "hsl(20, 7%, 13%)",

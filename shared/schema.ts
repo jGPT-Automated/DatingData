@@ -11,7 +11,6 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Session storage table (required for Replit Auth)
 export const sessions = pgTable(
   "sessions",
   {
@@ -22,13 +21,14 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (compatible with Replit Auth)
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().notNull(),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  passwordHash: varchar("password_hash"),
+  authProvider: varchar("auth_provider").default("replit"),
   isPremium: boolean("is_premium").default(false),
   stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
   stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
@@ -39,7 +39,7 @@ export const users = pgTable("users", {
 export const hingeData = pgTable("hinge_data", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id),
-  rawData: text("raw_data").notNull(), // JSON string of uploaded Hinge data
+  rawData: text("raw_data").notNull(),
   processedAt: timestamp("processed_at").defaultNow(),
 });
 
@@ -47,7 +47,7 @@ export const subscriptions = pgTable("subscriptions", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id),
   stripeSubscriptionId: text("stripe_subscription_id").notNull().unique(),
-  status: text("status").notNull(), // active, canceled, past_due, etc.
+  status: text("status").notNull(),
   currentPeriodEnd: timestamp("current_period_end"),
   createdAt: timestamp("created_at").defaultNow(),
 });
