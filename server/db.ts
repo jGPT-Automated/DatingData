@@ -2,21 +2,20 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from "@shared/schema";
 
-// Use Supabase database connection string if available, otherwise fallback
-const connectionString = process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL;
+// Prefer Replit's built-in DATABASE_URL; fall back to Supabase if set
+const connectionString = process.env.DATABASE_URL || process.env.SUPABASE_DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error(
-    "Database connection string could not be created. Please check your Supabase or DATABASE_URL configuration.",
-  );
+  throw new Error("No database connection string found. DATABASE_URL must be set.");
 }
 
-// Create the postgres client with timeout settings
+const isSupabase = connectionString.includes('supabase.co');
+
 export const sql = postgres(connectionString, {
   max: 10,
   idle_timeout: 20,
   connect_timeout: 30,
-  ssl: 'require'
+  ssl: isSupabase ? 'require' : false,
 });
 
 export const db = drizzle(sql, { schema });
